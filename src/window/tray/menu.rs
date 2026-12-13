@@ -1,4 +1,4 @@
-// 原生 Win32 简体中文系统托盘与浮窗右键菜单（含 11 款实体器物风格直选，零 Emoji）
+// 原生 Win32 简体中文系统托盘与浮窗右键菜单（含 15 款实体器物与极致拟物风格直选，零 Emoji）
 
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, POINT};
@@ -32,6 +32,10 @@ pub enum TrayCommand {
     ThemeWalnut = 1018,
     ThemeOptical = 1019,
     ThemeMechaFrost = 1021,
+    ThemeLabAcrylic = 1022,
+    ThemeAmberDrop = 1023,
+    ThemeFlipClock = 1024,
+    ThemeCrescentGlass = 1025,
     ToggleAudioWave = 1020,
     ToggleAutoStart = 1030,
     ReloadConfig = 1031,
@@ -58,6 +62,10 @@ impl TrayCommand {
             1018 => Some(Self::ThemeWalnut),
             1019 => Some(Self::ThemeOptical),
             1021 => Some(Self::ThemeMechaFrost),
+            1022 => Some(Self::ThemeLabAcrylic),
+            1023 => Some(Self::ThemeAmberDrop),
+            1024 => Some(Self::ThemeFlipClock),
+            1025 => Some(Self::ThemeCrescentGlass),
             1020 => Some(Self::ToggleAudioWave),
             1030 => Some(Self::ToggleAutoStart),
             1031 => Some(Self::ReloadConfig),
@@ -104,11 +112,15 @@ pub fn show_context_menu(
             (TrayCommand::ThemeWalnut, ThemePreset::EuropeanWalnut),
             (TrayCommand::ThemeOptical, ThemePreset::OpticalGlass),
             (TrayCommand::ThemeMechaFrost, ThemePreset::MechaFrost),
+            (TrayCommand::ThemeLabAcrylic, ThemePreset::LabAcrylic),
+            (TrayCommand::ThemeAmberDrop, ThemePreset::AmberDrop),
+            (TrayCommand::ThemeFlipClock, ThemePreset::FlipClock),
+            (TrayCommand::ThemeCrescentGlass, ThemePreset::CrescentGlass),
         ];
         for (cmd, preset) in presets {
             append_check(theme_sub, cmd as usize, preset.display_name_zh(), cfg.theme == preset);
         }
-        append_sub(menu, theme_sub, "实体器物风格主题（11 款）");
+        append_sub(menu, theme_sub, "实体器物风格主题（15 款）");
 
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
         append_check(menu, TrayCommand::ToggleAutoStart as usize, "开机自启动", autostart_on);

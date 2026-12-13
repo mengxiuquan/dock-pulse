@@ -1,10 +1,11 @@
-// 高奢视觉主题引擎（11 套典藏与实体器物风格一键轮换）
+// 高奢视觉主题引擎（15 套典藏与物理拟物实体器物风格一键轮换）
 
 pub mod metrics;
 pub mod palette;
 pub mod palette_craft;
+pub mod palette_skeuo;
 
-/// 内置十一套灵动岛实体器物与典藏视觉主题
+/// 内置十五套灵动岛实体器物与极致拟物光影主题
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThemePreset {
     /// 1. 黑钛机甲 · 琥珀仪表（八角斜切装甲 + 微螺钉 + 琥珀背光与刻度）
@@ -29,6 +30,14 @@ pub enum ThemePreset {
     OpticalGlass,
     /// 11. 白瓷机甲 · 冰晶分体（四体分离斜切冰透装甲 + 钴蓝声波舱 + 底部独立展开耳）
     MechaFrost,
+    /// 12. 实验室铝 · 阶梯亚克力（CNC 铝座 C 型抱圆 + 透明阶梯亚克力 + 凹槽声波盒）
+    LabAcrylic,
+    /// 13. 琥珀液滴 · 吹制玻璃（葫芦吹制透明暖琥珀玻璃 + 阳光焦散光斑 + 古铜微表）
+    AmberDrop,
+    /// 14. 机械翻页 · 拉丝铝表（拉丝铝机身 + 滚花红宝镜头 + 双叶折缝翻页窗 + 暖钨丝声波）
+    FlipClock,
+    /// 15. 新月冰弧 · 悬浮玻璃（上扬微笑弯月冰透玻璃 + 弧形微表 + 底部悬浮玻璃水滴坠）
+    CrescentGlass,
 }
 
 impl Default for ThemePreset {
@@ -51,6 +60,10 @@ impl ThemePreset {
             Self::EuropeanWalnut => "european_walnut",
             Self::OpticalGlass => "optical_glass",
             Self::MechaFrost => "mecha_frost",
+            Self::LabAcrylic => "lab_acrylic",
+            Self::AmberDrop => "amber_drop",
+            Self::FlipClock => "flip_clock",
+            Self::CrescentGlass => "crescent_glass",
         }
     }
 
@@ -67,6 +80,10 @@ impl ThemePreset {
             Self::EuropeanWalnut => "欧式胡桃木 · 复古黄铜",
             Self::OpticalGlass => "光学液玻 · 钛白镜圈",
             Self::MechaFrost => "白瓷机甲 · 冰晶分体",
+            Self::LabAcrylic => "实验室铝 · 阶梯亚克力",
+            Self::AmberDrop => "琥珀液滴 · 吹制玻璃",
+            Self::FlipClock => "机械翻页 · 拉丝铝表",
+            Self::CrescentGlass => "新月冰弧 · 悬浮玻璃",
         }
     }
 
@@ -83,6 +100,10 @@ impl ThemePreset {
             Self::EuropeanWalnut => "胡桃",
             Self::OpticalGlass => "液玻",
             Self::MechaFrost => "白甲",
+            Self::LabAcrylic => "亚克",
+            Self::AmberDrop => "琥珀",
+            Self::FlipClock => "翻页",
+            Self::CrescentGlass => "新月",
         }
     }
 
@@ -99,6 +120,10 @@ impl ThemePreset {
             "european_walnut" | "walnut" => Self::EuropeanWalnut,
             "optical_glass" | "optical" => Self::OpticalGlass,
             "mecha_frost" | "frost" => Self::MechaFrost,
+            "lab_acrylic" | "acrylic_lab" => Self::LabAcrylic,
+            "amber_drop" | "amber" => Self::AmberDrop,
+            "flip_clock" | "flip" => Self::FlipClock,
+            "crescent_glass" | "crescent" => Self::CrescentGlass,
             _ => Self::MechaAmber,
         }
     }
@@ -115,7 +140,11 @@ impl ThemePreset {
             Self::TravertineVilla => Self::EuropeanWalnut,
             Self::EuropeanWalnut => Self::OpticalGlass,
             Self::OpticalGlass => Self::MechaFrost,
-            Self::MechaFrost => Self::MechaAmber,
+            Self::MechaFrost => Self::LabAcrylic,
+            Self::LabAcrylic => Self::AmberDrop,
+            Self::AmberDrop => Self::FlipClock,
+            Self::FlipClock => Self::CrescentGlass,
+            Self::CrescentGlass => Self::MechaAmber,
         }
     }
 

@@ -16,6 +16,10 @@ use crate::render::primitives::mini_gauges::{
     draw_cpu_gauge, draw_gpu_temp_dial, draw_ssd_activity_gauge, draw_theme_core_badge,
 };
 use crate::render::primitives::optical_glass::draw_optical_compact_strip;
+use crate::render::primitives::theme_amber_drop::draw_amber_drop_compact_strip;
+use crate::render::primitives::theme_crescent_glass::draw_crescent_compact_strip;
+use crate::render::primitives::theme_flip_clock::draw_flip_clock_compact_strip;
+use crate::render::primitives::theme_lab_acrylic::draw_lab_acrylic_compact_strip;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::{AlignH, FontKit};
 use crate::theme::palette::{Rgba, ThemePalette};
@@ -34,7 +38,11 @@ fn strip_insets(preset: ThemePreset) -> (f32, f32) {
         ThemePreset::TravertineVilla => (34.0, 32.0),
         ThemePreset::EuropeanWalnut => (12.0, 12.0),
         ThemePreset::OpticalGlass => (12.0, 14.0),
-        ThemePreset::MechaFrost => (8.0, 8.0),
+        ThemePreset::MechaFrost
+        | ThemePreset::LabAcrylic
+        | ThemePreset::AmberDrop
+        | ThemePreset::FlipClock
+        | ThemePreset::CrescentGlass => (8.0, 8.0),
     }
 }
 
@@ -47,13 +55,14 @@ pub fn draw_compact_strip(
     p: &IslandRenderParams<'_>,
     hits: &mut IslandHitZones,
 ) {
-    if p.preset == ThemePreset::OpticalGlass {
-        draw_optical_compact_strip(ctx, fonts, strokes, body, p, hits);
-        return;
-    }
-    if p.preset == ThemePreset::MechaFrost {
-        draw_mecha_frost_compact_strip(ctx, fonts, strokes, body, p, hits);
-        return;
+    match p.preset {
+        ThemePreset::OpticalGlass => { draw_optical_compact_strip(ctx, fonts, strokes, body, p, hits); return; }
+        ThemePreset::MechaFrost => { draw_mecha_frost_compact_strip(ctx, fonts, strokes, body, p, hits); return; }
+        ThemePreset::LabAcrylic => { draw_lab_acrylic_compact_strip(ctx, fonts, strokes, body, p, hits); return; }
+        ThemePreset::AmberDrop => { draw_amber_drop_compact_strip(ctx, fonts, strokes, body, p, hits); return; }
+        ThemePreset::FlipClock => { draw_flip_clock_compact_strip(ctx, fonts, strokes, body, p, hits); return; }
+        ThemePreset::CrescentGlass => { draw_crescent_compact_strip(ctx, fonts, strokes, body, p, hits); return; }
+        _ => {}
     }
     let h = body.bottom - body.top;
     let mid_y = (body.top + body.bottom) * 0.5;

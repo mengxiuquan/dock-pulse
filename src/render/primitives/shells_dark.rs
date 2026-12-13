@@ -12,6 +12,7 @@ use windows::Win32::Graphics::Direct2D::{
     D2D1_ROUNDED_RECT,
 };
 
+use super::lighting_fx::draw_directional_shadow_rr;
 use super::mini_gauges::draw_micro_screw;
 use crate::render::resources::{d2d_color, solid_brush};
 use crate::theme::palette::{Rgba, ThemePalette};
@@ -261,30 +262,7 @@ pub fn draw_emerald_crystal_shell(
 }
 
 pub fn draw_soft_shadow(ctx: &ID2D1DeviceContext, body: D2D_RECT_F, radius: f32, rgb: Rgba, strength: f32) {
-    const LAYERS: [(f32, f32, f32, f32); 6] = [
-        (12.0, 8.0, 9.5, 0.035),
-        (9.0, 6.2, 7.2, 0.055),
-        (6.4, 4.6, 5.2, 0.082),
-        (4.2, 3.0, 3.4, 0.115),
-        (2.2, 1.8, 1.8, 0.155),
-        (0.6, 0.7, 0.7, 0.200),
-    ];
-    unsafe {
-        for (sx, oy, sy, w) in LAYERS {
-            if let Some(b) = solid_brush(ctx, rgb.with_alpha((strength * w).clamp(0.0, 0.42))) {
-                let r = D2D_RECT_F {
-                    left: body.left - sx,
-                    top: body.top + oy - sy * 0.45,
-                    right: body.right + sx,
-                    bottom: body.bottom + oy + sy,
-                };
-                ctx.FillRoundedRectangle(
-                    &D2D1_ROUNDED_RECT { rect: r, radiusX: radius + sx * 0.5, radiusY: radius + sy * 0.5 },
-                    &b,
-                );
-            }
-        }
-    }
+    draw_directional_shadow_rr(ctx, body, radius, rgb, strength);
 }
 
 pub fn draw_radial_aura(ctx: &ID2D1DeviceContext, cx: f32, cy: f32, rx: f32, ry: f32, color: Rgba) {

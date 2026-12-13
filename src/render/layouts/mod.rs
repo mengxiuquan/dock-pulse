@@ -1,4 +1,4 @@
-// 一体化实体器物灵动岛布局总控（统一分发 11 款典藏外壳 + 极薄微仪表态 / 通知态 / 展开控制台态）
+// 一体化实体器物灵动岛布局总控（统一分发 15 款典藏与物理拟物外壳 + 极薄微仪表态 / 通知态 / 展开控制台态）
 
 pub mod island_expanded;
 pub mod island_tabs;
@@ -21,6 +21,10 @@ use crate::render::primitives::shells_light::{
     draw_braun_ceramic_shell, draw_swiss_horology_shell, draw_travertine_villa_shell,
     draw_wedgwood_shell,
 };
+use crate::render::primitives::theme_amber_drop::draw_amber_drop_shell;
+use crate::render::primitives::theme_crescent_glass::draw_crescent_glass_shell;
+use crate::render::primitives::theme_flip_clock::draw_flip_clock_shell;
+use crate::render::primitives::theme_lab_acrylic::draw_lab_acrylic_shell;
 use crate::render::primitives::walnut_craft::draw_walnut_shell;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::FontKit;
@@ -96,7 +100,7 @@ pub fn draw_unified_island(
         }
     });
 
-    // 1. 按当前主题流派绘制专属实体器物外壳（11 套完全独立的物理工艺结构）
+    // 1. 按当前主题流派绘制专属实体器物外壳（15 套完全独立的物理工艺与光影结构）
     match p.preset {
         ThemePreset::MechaAmber => draw_mecha_amber_shell(ctx, factory, body, p.palette),
         ThemePreset::LiquidSplit => draw_liquid_split_shell(ctx, factory, body, p.palette),
@@ -112,12 +116,20 @@ pub fn draw_unified_island(
         }
         ThemePreset::OpticalGlass => draw_optical_glass_shell(ctx, body, radius, p.palette),
         ThemePreset::MechaFrost => draw_mecha_frost_shell(ctx, factory, body, p.palette),
+        ThemePreset::LabAcrylic => draw_lab_acrylic_shell(ctx, factory, body, p.palette),
+        ThemePreset::AmberDrop => draw_amber_drop_shell(ctx, factory, body, p.palette),
+        ThemePreset::FlipClock => draw_flip_clock_shell(ctx, factory, body, p.palette),
+        ThemePreset::CrescentGlass => draw_crescent_glass_shell(ctx, factory, body, p.palette),
     }
 
-    // 2. 用安全裁剪矩形绘制内部精密微仪表 / 通知横幅 / 展开控制台（白瓷机甲常驻态下探 16 DIP 容纳底部独立展开耳）
+    // 2. 用安全裁剪矩形绘制内部精密微仪表 / 通知横幅 / 展开控制台（带底部独立展开耳/下巴/水滴坠的主题放宽下边距）
     let mut hits = IslandHitZones { body_rect: body, ..Default::default() };
-    let clip = if p.preset == ThemePreset::MechaFrost && !p.expanded && p.notification.is_none() {
-        D2D_RECT_F { bottom: body.bottom + 16.0, ..body }
+    let has_bottom_tab = matches!(
+        p.preset,
+        ThemePreset::MechaFrost | ThemePreset::LabAcrylic | ThemePreset::FlipClock | ThemePreset::CrescentGlass
+    );
+    let clip = if has_bottom_tab && !p.expanded && p.notification.is_none() {
+        D2D_RECT_F { bottom: body.bottom + 18.0, ..body }
     } else {
         body
     };

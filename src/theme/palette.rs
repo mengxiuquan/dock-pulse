@@ -81,6 +81,10 @@ impl ThemePalette {
             ThemePreset::EuropeanWalnut => Self::european_walnut(),
             ThemePreset::OpticalGlass => Self::optical_glass(),
             ThemePreset::MechaFrost => Self::mecha_frost(),
+            ThemePreset::LabAcrylic => Self::lab_acrylic(),
+            ThemePreset::AmberDrop => Self::amber_drop(),
+            ThemePreset::FlipClock => Self::flip_clock(),
+            ThemePreset::CrescentGlass => Self::crescent_glass(),
         }
     }
 
