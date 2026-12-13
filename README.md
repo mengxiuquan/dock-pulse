@@ -4,14 +4,14 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#系统要求与下载)
-[![Size](https://img.shields.io/badge/Portable%20EXE-~551%20KB-10B981.svg)](#性能与体积指标)
+[![Size](https://img.shields.io/badge/Portable%20EXE-~560%20KB-10B981.svg)](#性能与体积指标)
 [![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20Direct2D%201.1-orange.svg)](#从源码构建与打包)
 
-纯原生 **Rust + Win32 + Direct3D 11 + Direct2D 1.1 / DirectWrite + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**，内置 **10 款实体器物级视觉主题 + 动态精密微仪表（刻度尺 / 开放 C 形刻度弧 / 实时温度可动指针与游标尺 / LED 点阵 / 双向并发网速）**，单个绿色便携 `.exe` 体积仅 **~551 KB**，稳态 CPU 占用 **0.00% ~ 0.05%**。
+纯原生 **Rust + Win32 + Direct3D 11 + Direct2D 1.1 / DirectWrite + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**，内置 **11 款实体器物级视觉主题 + 动态精密微仪表（刻度尺 / 开放 C 形刻度弧 / 实时温度可动指针与游标尺 / 珊瑚温波 / LED 点阵 / 双向并发网速）**，单个绿色便携 `.exe` 体积仅 **~560 KB**，稳态 CPU 占用 **0.00% ~ 0.05%**。
 
 ---
 
-## 10 款实体器物风格实机大阅兵（100% 原生 Direct2D 实时渲染）
+## 11 款实体器物风格实机大阅兵（100% 原生 Direct2D 实时渲染）
 
 | 1. 黑钛机甲 · 琥珀仪表（默认） | 2. 液态水银 · 悬浮分体 |
 | :---: | :---: |
@@ -33,16 +33,16 @@
 | :---: | :---: |
 | ![欧式胡桃木](docs/images/pill-walnut.png) | ![光学液玻钛白镜圈](docs/images/craft-optical.png) |
 
-| 一体化展开控制台（三联趋势卡 + 磁盘 / 进程网速） |
-| :---: |
-| ![一体化展开控制台](docs/images/console-expanded.png) |
+| 11. 白瓷机甲 · 冰晶分体 | 一体化展开控制台（三联趋势卡 + 磁盘 / 进程网速） |
+| :---: | :---: |
+| ![白瓷机甲冰晶分体](docs/images/craft-mecha-frost.png) | ![一体化展开控制台](docs/images/console-expanded.png) |
 
 ---
 
 ## 核心特性
 
 - **极薄常驻、绝不打扰日常工作**：默认以 `36~38 DIP` 极薄液态水滴胶囊悬浮于屏幕顶边标题栏空白槽，不遮挡代码、浏览器标签或桌面图标；支持任意拖拽、`12px` 屏幕边缘磁吸与全局鼠标穿透。
-- **10 款实体器物级工业设计主题（右键菜单一键直选）**：黑钛机甲琥珀仪表 / 液态水银悬浮分体 / 赛博真空灯管 / 翡翠多面水晶 / 德系博朗陶瓷铝壳 / 瑞士制表珍珠母贝 / 皇家韦奇伍德瓷蓝浮雕 / 意式洞石胡桃木栅 / 欧式典藏胡桃木复古黄铜 / 光学液玻钛白镜圈。
+- **11 款实体器物级工业设计主题（右键菜单一键直选）**：黑钛机甲琥珀仪表 / 液态水银悬浮分体 / 赛博真空灯管 / 翡翠多面水晶 / 德系博朗陶瓷铝壳 / 瑞士制表珍珠母贝 / 皇家韦奇伍德瓷蓝浮雕 / 意式洞石胡桃木栅 / 欧式典藏胡桃木复古黄铜 / 光学液玻钛白镜圈 / 白瓷机甲冰晶分体。
 - **动态精密微仪表 + 上下行双路实时带宽**：
   - 常驻条集成 **CPU 刻度尺/弧环、GPU 真实温度可动指针弧表（随 30°C~95°C 实时偏转）、SSD 实时点阵/标尺**，以及上下双行等宽齐平的 **`↑上行 / ↓下行` 并发带宽**。
   - 单击展开一体化控制台，查看 `CPU / GPU / RAM` 轻盈大读数、30 秒历史趋势曲线、**进程网速排行** 与 **物理磁盘 / 外接 USB 硬盘盒读写明细**。
@@ -119,7 +119,7 @@
 center_x = -1             # 胶囊本体水平中心 X（-1 配合 auto_center_top 自动顶边居中）
 top_y = -1                # 胶囊本体顶边 Y
 auto_center_top = true    # 是否自动顶边正居中
-theme = "mecha_amber"     # mecha_amber | liquid_split | vacuum_tube | emerald_crystal | braun_ceramic | swiss_horology | wedgwood_porcelain | travertine_villa | european_walnut | optical_glass
+theme = "mecha_amber"     # mecha_amber | liquid_split | vacuum_tube | emerald_crystal | braun_ceramic | swiss_horology | wedgwood_porcelain | travertine_villa | european_walnut | optical_glass | mecha_frost
 backdrop = "solid_alpha"  # solid_alpha | acrylic
 click_through = false     # 是否锁定位置并鼠标穿透
 edge_snap = true          # 是否开启 12px 屏幕边缘自动磁吸
@@ -138,7 +138,7 @@ crit_temp_c = 80.0        # 严重高温珊瑚红预警阈值（°C）
 
 | 指标 | 实测结果 | 实现保障 |
 | --- | --- | --- |
-| **单文件体积** | **~551 KB** | 包含 10 款实体器物引擎 + 真木纹理，保持 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
+| **单文件体积** | **~560 KB** | 包含 11 款实体器物引擎 + 真木纹理，保持 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
 | **稳态 CPU 占用** | **0.00% ~ 0.05%** | 渲染热路径零堆分配（栈上 UTF-16 格式化）；静默主题自动销毁动画计时器；锁屏/息屏自动挂起采集与渲染 |
 | **句柄稳定性** | **无递增泄漏** | 全链路 Win32 / COM RAII 自动管理，按需启停 ETW 与通知钩子 |
 | **DPI 适配** | **100% ~ 250% 锐利** | 编译期嵌入 `PerMonitorV2` 清单 + 全矢量 Direct2D 1.1 / DirectWrite 渲染 |

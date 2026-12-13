@@ -1,10 +1,10 @@
-// 高奢视觉主题引擎（10 套典藏与实体器物风格一键轮换）
+// 高奢视觉主题引擎（11 套典藏与实体器物风格一键轮换）
 
 pub mod metrics;
 pub mod palette;
 pub mod palette_craft;
 
-/// 内置十套灵动岛实体器物与典藏视觉主题
+/// 内置十一套灵动岛实体器物与典藏视觉主题
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThemePreset {
     /// 1. 黑钛机甲 · 琥珀仪表（八角斜切装甲 + 微螺钉 + 琥珀背光与刻度）
@@ -27,6 +27,8 @@ pub enum ThemePreset {
     EuropeanWalnut,
     /// 10. 光学液玻 · 钛白镜圈（香槟钛拉丝环 + 通透白玻璃焦散 + 徕卡红宝石镜头）
     OpticalGlass,
+    /// 11. 白瓷机甲 · 冰晶分体（四体分离斜切冰透装甲 + 钴蓝声波舱 + 底部独立展开耳）
+    MechaFrost,
 }
 
 impl Default for ThemePreset {
@@ -48,6 +50,7 @@ impl ThemePreset {
             Self::TravertineVilla => "travertine_villa",
             Self::EuropeanWalnut => "european_walnut",
             Self::OpticalGlass => "optical_glass",
+            Self::MechaFrost => "mecha_frost",
         }
     }
 
@@ -63,6 +66,7 @@ impl ThemePreset {
             Self::TravertineVilla => "意式洞石 · 实木格栅",
             Self::EuropeanWalnut => "欧式胡桃木 · 复古黄铜",
             Self::OpticalGlass => "光学液玻 · 钛白镜圈",
+            Self::MechaFrost => "白瓷机甲 · 冰晶分体",
         }
     }
 
@@ -78,6 +82,7 @@ impl ThemePreset {
             Self::TravertineVilla => "洞石",
             Self::EuropeanWalnut => "胡桃",
             Self::OpticalGlass => "液玻",
+            Self::MechaFrost => "白甲",
         }
     }
 
@@ -93,6 +98,7 @@ impl ThemePreset {
             "travertine_villa" | "travertine" => Self::TravertineVilla,
             "european_walnut" | "walnut" => Self::EuropeanWalnut,
             "optical_glass" | "optical" => Self::OpticalGlass,
+            "mecha_frost" | "frost" => Self::MechaFrost,
             _ => Self::MechaAmber,
         }
     }
@@ -108,7 +114,8 @@ impl ThemePreset {
             Self::WedgwoodPorcelain => Self::TravertineVilla,
             Self::TravertineVilla => Self::EuropeanWalnut,
             Self::EuropeanWalnut => Self::OpticalGlass,
-            Self::OpticalGlass => Self::MechaAmber,
+            Self::OpticalGlass => Self::MechaFrost,
+            Self::MechaFrost => Self::MechaAmber,
         }
     }
 

@@ -80,6 +80,7 @@ impl ThemePalette {
             ThemePreset::TravertineVilla => Self::travertine_villa(),
             ThemePreset::EuropeanWalnut => Self::european_walnut(),
             ThemePreset::OpticalGlass => Self::optical_glass(),
+            ThemePreset::MechaFrost => Self::mecha_frost(),
         }
     }
 

@@ -11,6 +11,7 @@ use crate::render::primitives::glass_surface::{
     draw_chevron, draw_notify_badge, draw_pill_button, draw_v_divider,
 };
 use crate::render::primitives::luxury_surface::draw_rounded_bitmap;
+use crate::render::primitives::mecha_frost_ui::draw_mecha_frost_compact_strip;
 use crate::render::primitives::mini_gauges::{
     draw_cpu_gauge, draw_gpu_temp_dial, draw_ssd_activity_gauge, draw_theme_core_badge,
 };
@@ -33,6 +34,7 @@ fn strip_insets(preset: ThemePreset) -> (f32, f32) {
         ThemePreset::TravertineVilla => (34.0, 32.0),
         ThemePreset::EuropeanWalnut => (12.0, 12.0),
         ThemePreset::OpticalGlass => (12.0, 14.0),
+        ThemePreset::MechaFrost => (8.0, 8.0),
     }
 }
 
@@ -47,6 +49,10 @@ pub fn draw_compact_strip(
 ) {
     if p.preset == ThemePreset::OpticalGlass {
         draw_optical_compact_strip(ctx, fonts, strokes, body, p, hits);
+        return;
+    }
+    if p.preset == ThemePreset::MechaFrost {
+        draw_mecha_frost_compact_strip(ctx, fonts, strokes, body, p, hits);
         return;
     }
     let h = body.bottom - body.top;

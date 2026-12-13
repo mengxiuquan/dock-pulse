@@ -1,4 +1,4 @@
-// 9 款传奇实体器物主题色盘扩展模块（保持 palette.rs 精短高内聚）
+// 10 款传奇实体器物主题色盘扩展模块（保持 palette.rs 精短高内聚）
 
 use super::palette::{Rgba, ThemePalette};
 
@@ -288,6 +288,38 @@ impl ThemePalette {
             crit: Rgba::from_rgb(198, 46, 52, 1.0),               // 深邃宝石红
             wechat_green: Rgba::from_rgb(22, 178, 98, 1.0),
             system_blue: Rgba::from_rgb(74, 118, 168, 1.0),
+        }
+    }
+
+    /// 11. 白瓷机甲 · 冰晶分体：冷白透明冰晶装甲 + 亮钴蓝能量声波 + 珊瑚红核
+    pub const fn mecha_frost() -> Self {
+        Self {
+            bg_top: Rgba::from_rgb(248, 251, 255, 0.93),
+            bg_bottom: Rgba::from_rgb(228, 236, 246, 0.96),
+            border_top: Rgba::from_rgb(255, 255, 255, 0.98),
+            border_bottom: Rgba::from_rgb(154, 168, 186, 0.90),
+            top_sheen: Rgba::from_rgb(255, 255, 255, 0.92),
+            shadow_color: Rgba::from_rgb(54, 72, 98, 1.0),
+            shadow_strength: 0.24,
+
+            subcard_bg: Rgba::from_rgb(48, 72, 112, 0.045),
+            subcard_border: Rgba::from_rgb(138, 158, 188, 0.24),
+            pill_active_bg: Rgba::from_rgb(56, 108, 230, 0.14),
+            divider: Rgba::from_rgb(142, 158, 182, 0.22),
+            track_bg: Rgba::from_rgb(184, 198, 224, 0.55),
+
+            text_primary: Rgba::from_rgb(18, 22, 30, 0.98),        // 锐利黑曜字
+            text_secondary: Rgba::from_rgb(54, 106, 228, 0.98),    // 皇家科技钴蓝（↑上行）
+            text_muted: Rgba::from_rgb(112, 122, 138, 0.92),
+
+            accent: Rgba::from_rgb(58, 110, 232, 1.0),             // 皇家钴蓝
+            accent_soft: Rgba::from_rgb(58, 110, 232, 0.16),
+            wave_primary: Rgba::from_rgb(56, 108, 230, 0.96),      // 右舱钴蓝声波柱
+            wave_secondary: Rgba::from_rgb(198, 210, 228, 0.65),   // 浅冰灰蓝声波底槽
+            warn: Rgba::from_rgb(236, 104, 82, 1.0),               // 珊瑚橘红温曲线
+            crit: Rgba::from_rgb(228, 56, 52, 1.0),                // 珊瑚发光核心红
+            wechat_green: Rgba::from_rgb(22, 178, 98, 1.0),
+            system_blue: Rgba::from_rgb(58, 110, 232, 1.0),
         }
     }
 }

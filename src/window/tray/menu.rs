@@ -1,4 +1,4 @@
-// 原生 Win32 简体中文系统托盘与浮窗右键菜单（含 10 款实体器物风格直选，零 Emoji）
+// 原生 Win32 简体中文系统托盘与浮窗右键菜单（含 11 款实体器物风格直选，零 Emoji）
 
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, POINT};
@@ -31,6 +31,7 @@ pub enum TrayCommand {
     ThemeTravertine = 1017,
     ThemeWalnut = 1018,
     ThemeOptical = 1019,
+    ThemeMechaFrost = 1021,
     ToggleAudioWave = 1020,
     ToggleAutoStart = 1030,
     ReloadConfig = 1031,
@@ -56,6 +57,7 @@ impl TrayCommand {
             1017 => Some(Self::ThemeTravertine),
             1018 => Some(Self::ThemeWalnut),
             1019 => Some(Self::ThemeOptical),
+            1021 => Some(Self::ThemeMechaFrost),
             1020 => Some(Self::ToggleAudioWave),
             1030 => Some(Self::ToggleAutoStart),
             1031 => Some(Self::ReloadConfig),
@@ -101,11 +103,12 @@ pub fn show_context_menu(
             (TrayCommand::ThemeTravertine, ThemePreset::TravertineVilla),
             (TrayCommand::ThemeWalnut, ThemePreset::EuropeanWalnut),
             (TrayCommand::ThemeOptical, ThemePreset::OpticalGlass),
+            (TrayCommand::ThemeMechaFrost, ThemePreset::MechaFrost),
         ];
         for (cmd, preset) in presets {
             append_check(theme_sub, cmd as usize, preset.display_name_zh(), cfg.theme == preset);
         }
-        append_sub(menu, theme_sub, "实体器物风格主题（10 款）");
+        append_sub(menu, theme_sub, "实体器物风格主题（11 款）");
 
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
         append_check(menu, TrayCommand::ToggleAutoStart as usize, "开机自启动", autostart_on);
