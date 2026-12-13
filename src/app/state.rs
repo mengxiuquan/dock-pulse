@@ -71,6 +71,11 @@ pub struct AppState {
     pub active_tab: IslandTab,
     pub body_w: Spring1D,
     pub body_h: Spring1D,
+    /// 当前 Win32 窗口与 SwapChain 实际锁定的逻辑本体尺寸（展开/收缩动画全程不变，彻底消除每帧 ResizeBuffers！）
+    pub window_bound_w: f32,
+    pub window_bound_h: f32,
+    /// 展开后延迟首刷进程网速，避免点击瞬间主线程枚举系统套接字阻塞首帧动画
+    pub proc_net_pending_init: bool,
     pub session_suspended: bool,
     pub menu_open: bool,
 
@@ -152,6 +157,9 @@ impl AppState {
             active_tab: IslandTab::Network,
             body_w: Spring1D::island(init_bw),
             body_h: Spring1D::island(init_bh),
+            window_bound_w: init_bw,
+            window_bound_h: init_bh,
+            proc_net_pending_init: false,
             session_suspended: false,
             menu_open: false,
             hits: IslandHitZones::default(),
@@ -162,6 +170,8 @@ impl AppState {
 
     /// 依据当前锚点（自动顶边正居中或用户拖拽位置）对称计算包含透明投影边的窗体坐标并同步尺寸
     pub fn apply_anchor_bounds(&mut self, body_w: f32, body_h: f32) {
+        self.window_bound_w = body_w;
+        self.window_bound_h = body_h;
         let dpi = window_dpi(self.island_win.hwnd);
         let work = monitor_work_area_for_window(self.island_win.hwnd);
         let (cw, ch) = canvas_size_for_body(body_w, body_h);

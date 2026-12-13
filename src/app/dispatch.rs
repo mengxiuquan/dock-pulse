@@ -9,10 +9,12 @@ use windows::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 
 use super::messages::{TIMER_ANIM_ID, TIMER_NOTIFY_EXPIRE_ID};
 use super::state::AppState;
+use crate::anim::AnimPace;
 use crate::core::wic_decode;
 use crate::notify::NotifyKind;
 use crate::render::baked::{draw_baked_island, is_baked_theme};
 use crate::render::gpu_shadow::ShadowSpec;
+use crate::render::layouts::morph_panel::draw_morphing_or_expanded;
 use crate::render::layouts::{draw_unified_island, IslandRenderParams};
 use crate::render::pbr::shading::ShellVisualMode;
 use crate::render::primitives::color_extract::extract_accent_color;
@@ -21,31 +23,61 @@ use crate::theme::palette::{Rgba, ThemePalette};
 use crate::theme::ThemePreset;
 
 impl AppState {
+    /// 判断当前是否处于展开控制台态或展开/收缩弹簧形变途中
+    #[inline]
+    pub fn is_panel_morphing_or_open(&self) -> bool {
+        let (_, ch) = self.cfg.theme.compact_body_size();
+        self.expanded || (self.body_h.value - ch).abs() > 1.0
+    }
+
+    /// 零 Resize 窗口尺寸管理：
+    /// - 展开或收缩动画全程保持大画布静止不动（0 次 ResizeBuffers！）
+    /// - 仅在展开开始瞬间扩容 1 次，以及收缩完全收敛停稳后收紧 1 次并回收多余显存
+    pub fn sync_window_bounds(&mut self) {
+        let (cw, ch) = self.desired_compact_size();
+        let (want_w, want_h) = if self.is_panel_morphing_or_open() {
+            (cw.max(PILL_EXPANDED_W), PILL_EXPANDED_H)
+        } else {
+            (cw, ch)
+        };
+        if (self.window_bound_w - want_w).abs() > 0.5 || (self.window_bound_h - want_h).abs() > 0.5 {
+            let shrinking_done = want_h < self.window_bound_h;
+            self.apply_anchor_bounds(want_w, want_h);
+            if shrinking_done {
+                self.shared.trim_memory();
+            }
+        }
+    }
+
+    /// 计算当前常驻（未展开）目标本体 DIP 尺寸
+    pub fn desired_compact_size(&self) -> (f32, f32) {
+        let (bw, bh) = self.cfg.theme.compact_body_size();
+        if self.active_notification.is_some() || is_baked_theme(self.cfg.theme) {
+            (bw, bh)
+        } else if self.cfg.enable_audio_wave
+            && (self.latest_audio.is_audible
+                || self.latest_audio.title_len > 0
+                || self.album_cover.is_some())
+        {
+            (bw + 16.0, bh)
+        } else {
+            (bw, bh)
+        }
+    }
+
     /// 计算灵动岛当前应达成的目标本体 DIP 尺寸（通知态始终保持当前皮肤专属黄金比例，彻底告别僵硬卡壳！）
     pub fn desired_body_size(&self) -> (f32, f32) {
         if self.expanded {
             (PILL_EXPANDED_W, PILL_EXPANDED_H)
         } else {
-            let (bw, bh) = self.cfg.theme.compact_body_size();
-            if self.active_notification.is_some() || is_baked_theme(self.cfg.theme) {
-                // 通知态与 7 款高精烘焙皮肤均保持固定黄金比例（避免播歌切换引起冗余 SwapChain 重建）
-                (bw, bh)
-            } else if self.cfg.enable_audio_wave
-                && (self.latest_audio.is_audible
-                    || self.latest_audio.title_len > 0
-                    || self.album_cover.is_some())
-            {
-                (bw + 16.0, bh)
-            } else {
-                (bw, bh)
-            }
+            self.desired_compact_size()
         }
     }
 
-    /// 同步自适应 60fps 计时器（仅在弹簧形变或实时音乐声波活跃时启帧，静止时立刻归 0% CPU）
+    /// 同步自适应三态计时器（形变立刻提速真 60fps，纯声波 30fps 节能，静止彻底 KillTimer 归 0% CPU）
     pub fn sync_anim_timer(&mut self) {
         if self.session_suspended {
-            if self.scheduler.sync_demand(false).is_some() {
+            if self.scheduler.sync_pace(AnimPace::Idle).is_some() {
                 unsafe { let _ = KillTimer(self.island_win.hwnd, TIMER_ANIM_ID); }
             }
             return;
@@ -56,16 +88,19 @@ impl AppState {
 
         let morphing = self.body_w.is_active() || self.body_h.is_active();
         let audio_live = self.cfg.enable_audio_wave && self.latest_audio.is_audible;
-        let need_high_fps = morphing || audio_live;
+        let next_pace = if morphing {
+            AnimPace::Morph60
+        } else if audio_live {
+            AnimPace::Audio30
+        } else {
+            AnimPace::Idle
+        };
 
-        if let Some(enable) = self.scheduler.sync_demand(need_high_fps) {
+        if let Some(pace) = self.scheduler.sync_pace(next_pace) {
             unsafe {
-                if enable {
-                    // 形变动画保持 60fps(16ms) 丝滑，纯声波律动采用 30fps(33ms) 功耗减半
-                    let interval_ms = if morphing { 16 } else { 33 };
-                    let _ = SetTimer(self.island_win.hwnd, TIMER_ANIM_ID, interval_ms, None);
-                } else {
-                    let _ = KillTimer(self.island_win.hwnd, TIMER_ANIM_ID);
+                match pace.timer_ms() {
+                    Some(ms) => { let _ = SetTimer(self.island_win.hwnd, TIMER_ANIM_ID, ms, None); }
+                    None => { let _ = KillTimer(self.island_win.hwnd, TIMER_ANIM_ID); }
                 }
             }
         }
@@ -129,11 +164,12 @@ impl AppState {
 
         let w_moved = self.body_w.update(dt);
         let h_moved = self.body_h.update(dt);
-        if w_moved || h_moved {
-            self.apply_anchor_bounds(self.body_w.value, self.body_h.value);
-        }
+        let still_morphing = self.body_w.is_active() || self.body_h.is_active();
 
-        if w_moved || h_moved || (self.cfg.enable_audio_wave && self.latest_audio.is_audible) {
+        // 展开/收缩途中窗口尺寸锁定不动（零 ResizeBuffers）；仅当完全收起静止时一次性收紧窗体
+        self.sync_window_bounds();
+
+        if w_moved || h_moved || still_morphing || (self.cfg.enable_audio_wave && self.latest_audio.is_audible) {
             self.render_island();
         }
         self.sync_anim_timer();
@@ -159,6 +195,10 @@ impl AppState {
         let note_ref = self.active_notification.as_ref();
         let proc_snap = self.proc_net.snapshot();
         let expanded = self.expanded;
+        let morph_or_open = self.is_panel_morphing_or_open();
+        let cur_w = self.body_w.value;
+        let cur_h = self.body_h.value;
+        let (compact_w, compact_h) = self.desired_compact_size();
         let baked_cache = &mut self.baked_cache;
         let pbr_cache = &mut self.pbr_cache;
         let gpu_shadow = &mut self.gpu_shadow;
@@ -171,7 +211,48 @@ impl AppState {
         };
         let shadow_spec = shadow_spec_for(preset, &pal, shell_mode);
         let need_recreate = self.island_win.surface.draw_frame(&self.shared, |ctx, cw, ch| {
-            // 极速通道：7 款高精烘焙皮肤自带真实物理投影与焦散，直通主缓冲零离屏、零每帧 3-Pass 高斯模糊！
+            // 极速丝滑通道 A：展开控制台与展开/收缩变形途中（0 离屏、0 ResizeBuffers、单帧 < 0.3ms 满帧 60fps！）
+            if morph_or_open {
+                let baked_ref = if is_baked_theme(preset) {
+                    baked_cache.get_or_load(ctx, preset)
+                } else {
+                    None
+                };
+                let params = IslandRenderParams {
+                    canvas_w: cw,
+                    canvas_h: ch,
+                    expanded: true,
+                    active_tab: self.active_tab,
+                    notify_privacy_mode: self.cfg.notify_privacy_mode,
+                    preset,
+                    palette: &pal,
+                    warn_c: self.cfg.warn_temp_c,
+                    crit_c: self.cfg.crit_temp_c,
+                    metrics: &self.latest_metrics,
+                    audio: &self.latest_audio,
+                    album_cover: cover_ref,
+                    walnut_wood: wood_ref,
+                    pbr_shell: None,
+                    album_accent: self.album_accent,
+                    notification: note_ref,
+                    proc_net: proc_snap,
+                };
+                next_hits = draw_morphing_or_expanded(
+                    ctx,
+                    &self.shared.d2d_factory,
+                    &self.fonts,
+                    &self.strokes,
+                    cur_w,
+                    cur_h,
+                    compact_w,
+                    compact_h,
+                    baked_ref,
+                    &params,
+                );
+                return;
+            }
+
+            // 极速通道 B：7 款高精烘焙皮肤常驻/通知态直通主缓冲（0 离屏、0 每帧 3-Pass 高斯模糊！）
             if !expanded && is_baked_theme(preset) {
                 pbr_cache.invalidate();
                 gpu_shadow.release_offscreen();

@@ -24,14 +24,14 @@ impl Spring1D {
         }
     }
 
-    /// 创建微弹灵动岛变形弹簧
+    /// 创建利落丝滑的灵动岛变形弹簧（临界微阻尼，约 280ms 干脆到位，告别冗长拖尾）
     pub const fn island(initial: f32) -> Self {
         Self {
             value: initial,
             velocity: 0.0,
             target: initial,
-            stiffness: 220.0,
-            damping: 25.0,
+            stiffness: 380.0,
+            damping: 36.0,
         }
     }
 
@@ -69,9 +69,9 @@ impl Spring1D {
         }
     }
 
-    /// 判断弹簧是否尚未收敛（收敛阈值 0.05 DIP / 0.1 速度）
+    /// 判断弹簧是否尚未收敛（收敛阈值 0.35 DIP / 0.8 速度，避免末尾亚像素无效空转）
     pub fn is_active(&self) -> bool {
-        (self.value - self.target).abs() > 0.05 || self.velocity.abs() > 0.1
+        (self.value - self.target).abs() > 0.35 || self.velocity.abs() > 0.8
     }
 }
 

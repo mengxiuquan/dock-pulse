@@ -2,6 +2,7 @@
 
 pub mod island_expanded;
 pub mod island_tabs;
+pub mod morph_panel;
 pub mod notify_banner;
 pub mod unified_island;
 

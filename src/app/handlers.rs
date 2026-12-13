@@ -94,6 +94,12 @@ impl AppState {
     pub fn set_theme(&mut self, theme: ThemePreset) {
         self.cfg.theme = theme;
         apply_backdrop(self.island_win.hwnd, self.cfg.backdrop, theme.prefers_dark_chrome());
+        if !self.expanded {
+            let (bw, bh) = self.desired_compact_size();
+            self.body_w.snap(bw);
+            self.body_h.snap(bh);
+            self.sync_window_bounds();
+        }
         self.persist_and_redraw();
         self.shared.trim_memory();
     }
@@ -134,16 +140,19 @@ impl AppState {
 
         let need_net = self.expanded && self.active_tab == IslandTab::Network;
         if need_net {
-            self.proc_net.activate();
-            unsafe { let _ = SetTimer(self.island_win.hwnd, TIMER_EXPANDED_NET_ID, 1000, None); }
+            // 绝不在点击展开瞬间同步阻塞主线程枚举系统套接字！延迟 180ms 待展开动画流畅滑出后再首刷
+            self.proc_net_pending_init = true;
+            unsafe { let _ = SetTimer(self.island_win.hwnd, TIMER_EXPANDED_NET_ID, 180, None); }
         } else {
+            self.proc_net_pending_init = false;
             self.proc_net.deactivate();
             unsafe { let _ = KillTimer(self.island_win.hwnd, TIMER_EXPANDED_NET_ID); }
         }
 
-        self.render_island();
+        // 展开时一次性预先扩容大画布，整段展开与收缩动画期间 0 次 ResizeBuffers！
+        self.sync_window_bounds();
         self.sync_anim_timer();
-        self.tick_animation_frame();
+        self.render_island();
     }
 
     /// 推送一条微信/QQ/系统通知到灵动岛（带跨通道去重与苹果级 Q 弹阻尼脉冲动效，5 秒后优雅回弹）
@@ -167,8 +176,8 @@ impl AppState {
 
         let fresh_pop = self.active_notification.is_none();
         self.active_notification = Some(note);
-        if fresh_pop {
-            // 注入轻盈阻尼初速度，触发灵动岛丝滑弹性「嘭」弹落动效
+        if fresh_pop && !crate::render::baked::is_baked_theme(self.cfg.theme) {
+            // 非烘焙经典皮肤保留轻盈阻尼微弹，7 款高精烘焙皮肤保持稳重零 Resize 切换
             self.body_w.velocity += 240.0;
             self.body_h.velocity += 220.0;
         }
@@ -176,7 +185,6 @@ impl AppState {
         unsafe { let _ = SetTimer(self.island_win.hwnd, TIMER_NOTIFY_EXPIRE_ID, 500, None); }
         self.render_island();
         self.sync_anim_timer();
-        self.tick_animation_frame();
     }
 
     /// 判断光标 DIP 坐标是否命中按钮热区（命中返回 true 供 WM_NCHITTEST 返回 HTCLIENT）
@@ -288,7 +296,10 @@ impl AppState {
         self.audio_worker.set_enabled(self.cfg.enable_audio_wave);
         set_click_through(self.island_win.hwnd, self.cfg.click_through);
         apply_backdrop(self.island_win.hwnd, self.cfg.backdrop, self.cfg.theme.prefers_dark_chrome());
-        self.apply_anchor_bounds(self.body_w.value, self.body_h.value);
+        let (bw, bh) = self.desired_body_size();
+        self.body_w.snap(bw);
+        self.body_h.snap(bh);
+        self.apply_anchor_bounds(bw, bh);
         self.render_island();
         self.sync_anim_timer();
     }

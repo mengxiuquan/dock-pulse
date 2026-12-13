@@ -114,7 +114,20 @@ fn route_message(
             if wparam.0 == TIMER_ANIM_ID {
                 app.tick_animation_frame();
             } else if wparam.0 == TIMER_EXPANDED_NET_ID && app.expanded {
-                app.proc_net.refresh();
+                if app.proc_net_pending_init {
+                    app.proc_net_pending_init = false;
+                    app.proc_net.activate();
+                    unsafe {
+                        let _ = windows::Win32::UI::WindowsAndMessaging::SetTimer(
+                            hwnd,
+                            TIMER_EXPANDED_NET_ID,
+                            1000,
+                            None,
+                        );
+                    }
+                } else {
+                    app.proc_net.refresh();
+                }
                 app.render_island();
             } else if wparam.0 == TIMER_NOTIFY_EXPIRE_ID {
                 app.check_notification_expiry();
@@ -204,7 +217,7 @@ fn route_message(
         }
 
         WM_DPICHANGED => {
-            app.apply_anchor_bounds(app.body_w.value, app.body_h.value);
+            app.apply_anchor_bounds(app.window_bound_w, app.window_bound_h);
             app.render_island();
             Some(LRESULT(0))
         }
