@@ -1,0 +1,5 @@
+# 面向 MIT 开源用户的零运行库分发配置：
+# 静态链接 MSVC CRT，生成的单文件 dock-pulse.exe 仅依赖 Windows 内置系统 DLL，
+# 彻底杜绝目标机器缺少 VCRUNTIME140.dll 的弹窗问题。
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
