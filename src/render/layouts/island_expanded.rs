@@ -8,14 +8,13 @@ use super::island_tabs::draw_bottom_tabs_section;
 use super::{IslandHitZones, IslandRenderParams};
 use crate::core::stack_text::StackUtf16;
 use crate::render::primitives::audio_wave::draw_audio_wave;
-use crate::render::primitives::droplet_fx::draw_water_drop_bead;
 use crate::render::primitives::glass_surface::{
-    draw_chevron, draw_h_divider, draw_pill_button, draw_play_pause_glyph, draw_pulse_dot,
+    draw_chevron, draw_h_divider, draw_pill_button, draw_play_pause_glyph,
 };
 use crate::render::primitives::luxury_surface::{draw_rounded_bitmap, draw_subcard};
+use crate::render::primitives::mini_gauges::draw_theme_core_badge;
 use crate::render::primitives::progress_bar::draw_progress_bar;
 use crate::render::primitives::trend_curve::draw_trend_curve;
-use crate::render::primitives::walnut_craft::draw_brass_ruby_crown;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::{AlignH, FontKit};
 use crate::theme::palette::{Rgba, ThemePalette};
@@ -58,13 +57,7 @@ fn draw_header_music_bar(
         draw_rounded_bitmap(ctx, bmp, cover_r, 10.0, p.palette.border_top.with_alpha(0.35));
     } else {
         draw_pill_button(ctx, cover_r, 10.0, p.palette.subcard_bg, Some(p.palette.subcard_border));
-        if p.preset.is_european_walnut() {
-            draw_brass_ruby_crown(ctx, cover_r.left + 22.0, cover_r.top + 22.0, 5.5, p.metrics.pulse_tick);
-        } else if p.preset.has_droplet_marquee() {
-            draw_water_drop_bead(ctx, cover_r.left + 22.0, cover_r.top + 22.0, 6.2, p.marquee_phase);
-        } else {
-            draw_pulse_dot(ctx, cover_r.left + 22.0, cover_r.top + 22.0, 5.0, p.palette.accent);
-        }
+        draw_theme_core_badge(ctx, cover_r, p.preset, p.metrics.pulse_tick, p.palette);
     }
 
     let close_r = D2D_RECT_F { left: inner_r - 28.0, top: top + 8.0, right: inner_r, bottom: top + 36.0 };
@@ -161,7 +154,7 @@ fn draw_hardware_trio(
         sub_buf.push_str("占用率");
         p.palette.text_primary
     };
-    draw_metric_card_header(ctx, fonts, r0, "CPU", main_buf.as_slice(), sub_buf.as_slice(), cpu_col, p.preset.is_european_walnut(), p.palette);
+    draw_metric_card_header(ctx, fonts, r0, "CPU", main_buf.as_slice(), sub_buf.as_slice(), cpu_col, p.preset.uses_serif_figures(), p.palette);
     let curve0 = D2D_RECT_F { left: r0.left + 10.0, top: r0.bottom - 24.0, right: r0.right - 10.0, bottom: r0.bottom - 8.0 };
     draw_trend_curve(ctx, factory, strokes, curve0, &m.cpu_history, p.palette.accent);
 
@@ -184,7 +177,7 @@ fn draw_hardware_trio(
         sub_buf.push_str("无独显");
         p.palette.text_muted
     };
-    draw_metric_card_header(ctx, fonts, r1, "GPU", main_buf.as_slice(), sub_buf.as_slice(), gpu_col, p.preset.is_european_walnut(), p.palette);
+    draw_metric_card_header(ctx, fonts, r1, "GPU", main_buf.as_slice(), sub_buf.as_slice(), gpu_col, p.preset.uses_serif_figures(), p.palette);
     let curve1 = D2D_RECT_F { left: r1.left + 10.0, top: r1.bottom - 24.0, right: r1.right - 10.0, bottom: r1.bottom - 8.0 };
     draw_trend_curve(ctx, factory, strokes, curve1, &m.gpu_history, p.palette.warn);
 
@@ -195,7 +188,7 @@ fn draw_hardware_trio(
     sub_buf.clear();
     main_buf.push_gb(m.ram_used_gb);
     sub_buf.push_pct(m.ram_usage_pct);
-    draw_metric_card_header(ctx, fonts, r2, "RAM", main_buf.as_slice(), sub_buf.as_slice(), p.palette.text_primary, p.preset.is_european_walnut(), p.palette);
+    draw_metric_card_header(ctx, fonts, r2, "RAM", main_buf.as_slice(), sub_buf.as_slice(), p.palette.text_primary, p.preset.uses_serif_figures(), p.palette);
     let total_r = D2D_RECT_F { left: r2.left + 10.0, top: r2.bottom - 30.0, right: r2.right - 10.0, bottom: r2.bottom - 16.0 };
     sub_buf.clear();
     sub_buf.push_str("共 ");

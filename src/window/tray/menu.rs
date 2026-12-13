@@ -1,4 +1,4 @@
-// 原生 Win32 简体中文系统托盘与浮窗右键菜单（零 Emoji、极简克制）
+// 原生 Win32 简体中文系统托盘与浮窗右键菜单（含 9 款实体器物风格直选，零 Emoji）
 
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, POINT};
@@ -21,11 +21,15 @@ pub enum TrayCommand {
     ResetCenterTop = 1004,
     TestWeChatNotify = 1005,
     TogglePrivacyMode = 1006,
-    ThemeWalnut = 1008,
-    ThemeDroplet = 1009,
-    ThemeObsidian = 1010,
-    ThemeAlabaster = 1011,
-    ThemeNoir = 1012,
+    ThemeMecha = 1010,
+    ThemeLiquid = 1011,
+    ThemeTube = 1012,
+    ThemeCrystal = 1013,
+    ThemeBraun = 1014,
+    ThemeSwiss = 1015,
+    ThemeWedgwood = 1016,
+    ThemeTravertine = 1017,
+    ThemeWalnut = 1018,
     ToggleAudioWave = 1020,
     ToggleAutoStart = 1030,
     ReloadConfig = 1031,
@@ -41,11 +45,15 @@ impl TrayCommand {
             1004 => Some(Self::ResetCenterTop),
             1005 => Some(Self::TestWeChatNotify),
             1006 => Some(Self::TogglePrivacyMode),
-            1008 => Some(Self::ThemeWalnut),
-            1009 => Some(Self::ThemeDroplet),
-            1010 => Some(Self::ThemeObsidian),
-            1011 => Some(Self::ThemeAlabaster),
-            1012 => Some(Self::ThemeNoir),
+            1010 => Some(Self::ThemeMecha),
+            1011 => Some(Self::ThemeLiquid),
+            1012 => Some(Self::ThemeTube),
+            1013 => Some(Self::ThemeCrystal),
+            1014 => Some(Self::ThemeBraun),
+            1015 => Some(Self::ThemeSwiss),
+            1016 => Some(Self::ThemeWedgwood),
+            1017 => Some(Self::ThemeTravertine),
+            1018 => Some(Self::ThemeWalnut),
             1020 => Some(Self::ToggleAudioWave),
             1030 => Some(Self::ToggleAutoStart),
             1031 => Some(Self::ReloadConfig),
@@ -73,19 +81,28 @@ pub fn show_context_menu(
         append_item(menu, TrayCommand::OpenConsoleNet as usize, "展开控制台 · 进程网速排行 (Ctrl+Alt+N)", MF_STRING);
         append_item(menu, TrayCommand::OpenConsoleDisk as usize, "展开控制台 · 磁盘与外接硬盘盒", MF_STRING);
         append_item(menu, TrayCommand::TestWeChatNotify as usize, "测试微信灵动岛通知效果", MF_STRING);
-        append_check(menu, TrayCommand::TogglePrivacyMode as usize, "通知隐私模式（隐藏发件人与内容） (Ctrl+Alt+P)", cfg.notify_privacy_mode);
+        append_check(menu, TrayCommand::TogglePrivacyMode as usize, "通知隐私防窥模式 (Ctrl+Alt+P)", cfg.notify_privacy_mode);
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
         append_check(menu, TrayCommand::ToggleClickThrough as usize, "锁定位置与鼠标穿透 (Ctrl+Alt+L)", cfg.click_through);
         append_item(menu, TrayCommand::ResetCenterTop as usize, "重置至屏幕顶边正居中", MF_STRING);
         append_check(menu, TrayCommand::ToggleAudioWave as usize, "桌面音乐封面与动态声波", cfg.enable_audio_wave);
 
-        append_check(theme_sub, TrayCommand::ThemeWalnut as usize, ThemePreset::EuropeanWalnut.display_name_zh(), cfg.theme == ThemePreset::EuropeanWalnut);
-        append_check(theme_sub, TrayCommand::ThemeDroplet as usize, ThemePreset::DropletBlue.display_name_zh(), cfg.theme == ThemePreset::DropletBlue);
-        append_check(theme_sub, TrayCommand::ThemeObsidian as usize, ThemePreset::ObsidianPro.display_name_zh(), cfg.theme == ThemePreset::ObsidianPro);
-        append_check(theme_sub, TrayCommand::ThemeAlabaster as usize, ThemePreset::EditorialAlabaster.display_name_zh(), cfg.theme == ThemePreset::EditorialAlabaster);
-        append_check(theme_sub, TrayCommand::ThemeNoir as usize, ThemePreset::CoutureNoir.display_name_zh(), cfg.theme == ThemePreset::CoutureNoir);
-        append_sub(menu, theme_sub, "视觉风格主题");
+        let presets = [
+            (TrayCommand::ThemeMecha, ThemePreset::MechaAmber),
+            (TrayCommand::ThemeLiquid, ThemePreset::LiquidSplit),
+            (TrayCommand::ThemeTube, ThemePreset::VacuumTube),
+            (TrayCommand::ThemeCrystal, ThemePreset::EmeraldCrystal),
+            (TrayCommand::ThemeBraun, ThemePreset::BraunCeramic),
+            (TrayCommand::ThemeSwiss, ThemePreset::SwissHorology),
+            (TrayCommand::ThemeWedgwood, ThemePreset::WedgwoodPorcelain),
+            (TrayCommand::ThemeTravertine, ThemePreset::TravertineVilla),
+            (TrayCommand::ThemeWalnut, ThemePreset::EuropeanWalnut),
+        ];
+        for (cmd, preset) in presets {
+            append_check(theme_sub, cmd as usize, preset.display_name_zh(), cfg.theme == preset);
+        }
+        append_sub(menu, theme_sub, "实体器物风格主题（9 款）");
 
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
         append_check(menu, TrayCommand::ToggleAutoStart as usize, "开机自启动", autostart_on);

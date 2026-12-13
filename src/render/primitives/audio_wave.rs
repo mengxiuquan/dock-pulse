@@ -91,15 +91,10 @@ pub fn draw_audio_wave(
     }
 
     match preset {
-        ThemePreset::CoutureNoir => {
+        ThemePreset::LiquidSplit => {
             draw_dual_ribbon(ctx, factory, strokes, rect, audio, primary, secondary)
         }
-        ThemePreset::EuropeanWalnut
-        | ThemePreset::DropletBlue
-        | ThemePreset::ObsidianPro
-        | ThemePreset::EditorialAlabaster => {
-            draw_symmetrical_bars(ctx, strokes, rect, audio, primary, secondary)
-        }
+        _ => draw_symmetrical_bars(ctx, strokes, rect, audio, primary, secondary),
     }
 }
 

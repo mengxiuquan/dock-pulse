@@ -10,13 +10,13 @@ pub const SHADOW_PAD_X: f32 = 18.0;
 pub const SHADOW_PAD_TOP: f32 = 6.0;
 pub const SHADOW_PAD_BOTTOM: f32 = 22.0;
 
-/// 1. 极薄常驻硬件态本体尺寸（容纳 CPU / GPU / SSD 与双行上下行并发带宽 NET）
-pub const PILL_COMPACT_W: f32 = 408.0;
-pub const PILL_COMPACT_H: f32 = 36.0;
+/// 1. 极薄常驻硬件态本体尺寸（容纳微仪表 + 双行上下行并发带宽 + 器物侧翼/表框细节）
+pub const PILL_COMPACT_W: f32 = 468.0;
+pub const PILL_COMPACT_H: f32 = 46.0;
 
-/// 2. 极薄音乐融合态本体尺寸（融入真圆角小封面 + 5 柱动态声纹 + 双向带宽）
-pub const PILL_MUSIC_W: f32 = 476.0;
-pub const PILL_MUSIC_H: f32 = 40.0;
+/// 2. 极薄音乐融合态本体尺寸（容纳微仪表 + 专辑封套 + 5 柱声纹 + 双路带宽）
+pub const PILL_MUSIC_W: f32 = 516.0;
+pub const PILL_MUSIC_H: f32 = 48.0;
 
 /// 3. 微信 / QQ / 系统通知弹落横幅态本体尺寸
 pub const PILL_NOTIFY_W: f32 = 428.0;
@@ -52,13 +52,13 @@ pub fn body_rect_in_canvas(canvas_w: f32, canvas_h: f32) -> D2D_RECT_F {
     }
 }
 
-/// 根据当前本体高度连续平滑计算外轮廓圆角（极薄态全胶囊，展开态 22 DIP 超椭圆）
+/// 根据当前本体高度连续平滑计算外轮廓圆角（极薄态全胶囊，展开态 20 DIP 超椭圆）
 #[inline]
 pub fn island_corner_radius(body_h: f32) -> f32 {
-    if body_h <= 46.0 {
+    if body_h <= 52.0 {
         body_h * 0.5
     } else {
-        22.0
+        20.0
     }
 }
 
@@ -72,7 +72,7 @@ mod tests {
         let r = body_rect_in_canvas(cw, ch);
         assert_eq!(r.right - r.left, PILL_COMPACT_W);
         assert_eq!(r.bottom - r.top, PILL_COMPACT_H);
-        assert_eq!(island_corner_radius(PILL_COMPACT_H), 18.0);
-        assert_eq!(island_corner_radius(PILL_EXPANDED_H), 22.0);
+        assert_eq!(island_corner_radius(PILL_COMPACT_H), 23.0);
+        assert_eq!(island_corner_radius(PILL_EXPANDED_H), 20.0);
     }
 }

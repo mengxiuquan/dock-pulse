@@ -1,4 +1,4 @@
-// 一体化高奢灵动岛布局总控（统一路由：极薄硬件态 / 音乐融合态 / 通知弹落态 / 展开控制台态）
+// 一体化实体器物灵动岛布局总控（统一分发 9 款典藏外壳 + 极薄微仪表态 / 通知态 / 展开控制台态）
 
 pub mod island_expanded;
 pub mod island_tabs;
@@ -11,10 +11,14 @@ use windows::Win32::Graphics::Direct2D::{
 
 use crate::audio::AudioSnapshot;
 use crate::notify::{IslandNotification, NotifyKind};
-use crate::render::primitives::droplet_fx::{
-    draw_blue_marquee_border, draw_droplet_surface_fx, WaterRipple,
+use crate::render::primitives::shells_dark::{
+    draw_emerald_crystal_shell, draw_liquid_split_shell, draw_mecha_amber_shell,
+    draw_vacuum_tube_shell,
 };
-use crate::render::primitives::luxury_surface::draw_luxury_island_shell;
+use crate::render::primitives::shells_light::{
+    draw_braun_ceramic_shell, draw_swiss_horology_shell, draw_travertine_villa_shell,
+    draw_wedgwood_shell,
+};
 use crate::render::primitives::walnut_craft::draw_walnut_shell;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::FontKit;
@@ -31,7 +35,7 @@ pub enum IslandTab {
     Disk,
 }
 
-/// 单帧渲染返回的精确交互点击热区（全部为画布 DIP 坐标）
+/// 单帧渲染返回的精确交互点击热区（画布 DIP 坐标）
 #[derive(Clone, Copy, Default)]
 pub struct IslandHitZones {
     pub body_rect: D2D_RECT_F,
@@ -54,8 +58,6 @@ pub struct IslandRenderParams<'a> {
     pub expanded: bool,
     pub active_tab: IslandTab,
     pub notify_privacy_mode: bool,
-    pub marquee_phase: f32,
-    pub ripples: &'a [WaterRipple],
     pub preset: ThemePreset,
     pub palette: &'a ThemePalette,
     pub warn_c: f32,
@@ -69,7 +71,7 @@ pub struct IslandRenderParams<'a> {
     pub proc_net: &'a ProcessNetSnapshot,
 }
 
-/// 绘制整帧一体化高奢灵动岛并返回当前帧所有精确交互热区
+/// 绘制整帧一体化灵动岛并返回当前帧所有精确交互热区
 pub fn draw_unified_island(
     ctx: &ID2D1DeviceContext,
     factory: &ID2D1Factory1,
@@ -79,48 +81,38 @@ pub fn draw_unified_island(
 ) -> IslandHitZones {
     let body = body_rect_in_canvas(p.canvas_w, p.canvas_h);
     let body_h = body.bottom - body.top;
-    let is_droplet = p.preset.has_droplet_marquee();
-    let is_walnut = p.preset.is_european_walnut();
-    let radius = if is_walnut {
-        // 欧式胡桃木采用更典雅的家具倒角弧度（极薄态柔和胶囊，展开态 18 DIP 沉稳经典圆角）
-        if body_h <= 46.0 { body_h * 0.46 } else { 18.0 }
-    } else if is_droplet && body_h > 46.0 {
-        24.0
-    } else {
-        island_corner_radius(body_h)
-    };
+    let radius = island_corner_radius(body_h);
 
-    // 根据当前状态决定左侧柔和氛围光渗透色（通知语义色 > 专辑封面主色）
-    let ambient = if let Some(note) = p.notification {
-        Some(match note.kind {
-            NotifyKind::WeChat => p.palette.wechat_green,
-            NotifyKind::Qq | NotifyKind::System => p.palette.system_blue,
-        })
-    } else if is_walnut {
-        // 欧式胡桃木保持温润实木本色，仅播放音乐时极轻微透出暖晕，绝不污染实木高级感
-        None
-    } else if !is_droplet && (p.audio.is_audible || p.audio.title_len > 0 || p.album_cover.is_some()) {
-        p.album_accent.or(Some(p.palette.accent))
-    } else if is_droplet && (p.audio.is_audible || p.album_cover.is_some()) {
-        p.album_accent.map(|c| c.with_alpha(0.55))
-    } else {
-        None
-    };
+    let notify_glow = p.notification.and_then(|n| {
+        if p.notify_privacy_mode {
+            None
+        } else {
+            Some(match n.kind {
+                NotifyKind::WeChat => p.palette.wechat_green,
+                NotifyKind::Qq | NotifyKind::System => p.palette.system_blue,
+            })
+        }
+    });
 
-    // 1. 依据主题流派绘制外壳（欧式实木胡桃木 + 双金丝黄铜嵌边 / 高奢玻璃 / 纯黑液态水滴）
-    if is_walnut {
-        draw_walnut_shell(ctx, body, radius, p.walnut_wood, p.palette, ambient);
-    } else {
-        draw_luxury_island_shell(ctx, body, radius, p.palette, ambient);
+    // 1. 按当前主题流派绘制专属实体器物外壳（9 套完全独立的物理工艺结构）
+    match p.preset {
+        ThemePreset::MechaAmber => draw_mecha_amber_shell(ctx, factory, body, p.palette),
+        ThemePreset::LiquidSplit => draw_liquid_split_shell(ctx, factory, body, p.palette),
+        ThemePreset::VacuumTube => draw_vacuum_tube_shell(ctx, body, p.palette),
+        ThemePreset::EmeraldCrystal => draw_emerald_crystal_shell(ctx, factory, body, p.palette),
+        ThemePreset::BraunCeramic => draw_braun_ceramic_shell(ctx, body, radius, p.palette),
+        ThemePreset::SwissHorology => draw_swiss_horology_shell(ctx, body, radius, p.palette),
+        ThemePreset::WedgwoodPorcelain => draw_wedgwood_shell(ctx, body, radius, p.palette),
+        ThemePreset::TravertineVilla => draw_travertine_villa_shell(ctx, body, radius, p.palette),
+        ThemePreset::EuropeanWalnut => {
+            let wr = if body_h <= 52.0 { body_h * 0.46 } else { 18.0 };
+            draw_walnut_shell(ctx, body, wr, p.walnut_wood, p.palette, notify_glow);
+        }
     }
 
-    // 2. 用本体矩形做安全裁剪，绘制水滴液态曲面高光、动态水波涟漪与内部界面
+    // 2. 用本体矩形安全裁剪并绘制内部精密微仪表 / 通知横幅 / 展开控制台
     let mut hits = IslandHitZones { body_rect: body, ..Default::default() };
     unsafe { ctx.PushAxisAlignedClip(&body, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE); }
-
-    if is_droplet {
-        draw_droplet_surface_fx(ctx, body, radius, p.marquee_phase, p.ripples);
-    }
 
     if let Some(note) = p.notification {
         unified_island::draw_notification_banner(
@@ -139,10 +131,5 @@ pub fn draw_unified_island(
     }
 
     unsafe { ctx.PopAxisAlignedClip(); }
-
-    // 3. 在裁剪外层叠加「液态冰蓝环绕跑马灯」，单条连续路径 0 珠节、外扩光晕完整包裹纯黑水滴
-    if is_droplet {
-        draw_blue_marquee_border(ctx, factory, strokes, body, radius, p.marquee_phase);
-    }
     hits
 }

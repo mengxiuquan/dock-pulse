@@ -83,14 +83,13 @@ impl IslandNotification {
     }
 
     /// 依据当前「隐私模式」生成待展示的 (顶行标题, 底行正文)
+    /// 开启隐私模式时彻底隐藏来源应用名、发件人与正文（强防窥）
     pub fn display_lines(&self, privacy_mode: bool) -> (String, String) {
         if privacy_mode {
-            let body = match self.kind {
-                NotifyKind::WeChat => "收到 1 条新消息 · 隐私模式已隐藏内容",
-                NotifyKind::Qq => "收到 1 条 QQ 新消息 · 隐私模式已隐藏内容",
-                NotifyKind::System => "收到 1 条新通知 · 隐私模式已隐藏内容",
-            };
-            return (self.app_name.clone(), body.to_string());
+            return (
+                "隐私防窥提醒".to_string(),
+                "收到 1 条新消息 · 已隐藏来源与内容".to_string(),
+            );
         }
 
         let title = match self.sender.as_deref() {
@@ -186,8 +185,8 @@ mod tests {
         assert_eq!(b_open, "晚上七点一起吃饭吗？");
 
         let (t_priv, b_priv) = note.display_lines(true);
-        assert_eq!(t_priv, "微信");
-        assert!(b_priv.contains("隐私模式"));
+        assert_eq!(t_priv, "隐私防窥提醒");
+        assert!(b_priv.contains("已隐藏"));
         assert!(!b_priv.contains("林清许"));
         assert!(!b_priv.contains("吃饭"));
     }

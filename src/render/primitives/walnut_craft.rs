@@ -270,7 +270,8 @@ fn draw_double_brass_inlay(
     }
 }
 
-/// 欧式机械表红宝石镶黄铜表冠圆点（替代普通圆点，呼应精密仪器血统）
+/// 欧式机械表红宝石镶黄铜表冠圆点（保留作扩展原语）
+#[allow(dead_code)]
 pub fn draw_brass_ruby_crown(ctx: &ID2D1DeviceContext, cx: f32, cy: f32, r: f32, tick: u32) {
     let pulse_r = if tick % 2 == 0 { r } else { r + 0.35 };
     unsafe {

@@ -29,7 +29,8 @@ pub fn draw_h_divider(ctx: &ID2D1DeviceContext, x1: f32, x2: f32, y: f32, color:
     }
 }
 
-/// 标志性徕卡状态脉搏圆点（外层极淡呼吸晕环 + 内层实心精点）
+/// 标志性状态脉搏圆点（保留作通用原语）
+#[allow(dead_code)]
 pub fn draw_pulse_dot(ctx: &ID2D1DeviceContext, cx: f32, cy: f32, radius: f32, color: Rgba) {
     unsafe {
         if let Some(halo) = solid_brush(ctx, color.with_alpha(0.22)) {

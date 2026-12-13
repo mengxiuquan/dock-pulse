@@ -50,16 +50,12 @@ impl AppState {
 
         let morphing = self.body_w.is_active() || self.body_h.is_active();
         let audio_live = self.cfg.enable_audio_wave && self.latest_audio.is_audible;
-        let marquee_live = self.cfg.theme.has_droplet_marquee();
-        let ripple_live = self.ripples.iter().any(|r| r.active);
-        let need_high_fps = morphing || audio_live || marquee_live || ripple_live;
+        let need_high_fps = morphing || audio_live;
 
         if let Some(enable) = self.scheduler.sync_demand(need_high_fps) {
             unsafe {
                 if enable {
-                    // 约 42fps（24ms）兼顾丝绸般顺滑跑马灯与超低稳态 CPU 占用
-                    let interval = if morphing || audio_live { 16 } else { 24 };
-                    let _ = SetTimer(self.island_win.hwnd, TIMER_ANIM_ID, interval, None);
+                    let _ = SetTimer(self.island_win.hwnd, TIMER_ANIM_ID, 16, None);
                 } else {
                     let _ = KillTimer(self.island_win.hwnd, TIMER_ANIM_ID);
                 }
@@ -129,25 +125,7 @@ impl AppState {
             self.apply_anchor_bounds(self.body_w.value, self.body_h.value);
         }
 
-        let marquee_live = self.cfg.theme.has_droplet_marquee();
-        if marquee_live {
-            // 约 4.1 秒丝滑环绕整圈一周，沉稳流畅
-            self.marquee_phase = (self.marquee_phase + dt * 0.24) % 1.0;
-        }
-        let mut ripple_dirty = false;
-        for r in &mut self.ripples {
-            if r.active {
-                r.advance(dt);
-                ripple_dirty = true;
-            }
-        }
-
-        if w_moved
-            || h_moved
-            || marquee_live
-            || ripple_dirty
-            || (self.cfg.enable_audio_wave && self.latest_audio.is_audible)
-        {
+        if w_moved || h_moved || (self.cfg.enable_audio_wave && self.latest_audio.is_audible) {
             self.render_island();
         }
         self.sync_anim_timer();
@@ -169,8 +147,6 @@ impl AppState {
                 expanded: self.expanded,
                 active_tab: self.active_tab,
                 notify_privacy_mode: self.cfg.notify_privacy_mode,
-                marquee_phase: self.marquee_phase,
-                ripples: &self.ripples,
                 preset: self.cfg.theme,
                 palette: &pal,
                 warn_c: self.cfg.warn_temp_c,

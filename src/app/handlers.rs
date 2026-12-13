@@ -40,11 +40,15 @@ impl AppState {
                 self.push_notification(demo);
             }
             TrayCommand::TogglePrivacyMode => self.toggle_privacy_mode(),
+            TrayCommand::ThemeMecha => self.set_theme(ThemePreset::MechaAmber),
+            TrayCommand::ThemeLiquid => self.set_theme(ThemePreset::LiquidSplit),
+            TrayCommand::ThemeTube => self.set_theme(ThemePreset::VacuumTube),
+            TrayCommand::ThemeCrystal => self.set_theme(ThemePreset::EmeraldCrystal),
+            TrayCommand::ThemeBraun => self.set_theme(ThemePreset::BraunCeramic),
+            TrayCommand::ThemeSwiss => self.set_theme(ThemePreset::SwissHorology),
+            TrayCommand::ThemeWedgwood => self.set_theme(ThemePreset::WedgwoodPorcelain),
+            TrayCommand::ThemeTravertine => self.set_theme(ThemePreset::TravertineVilla),
             TrayCommand::ThemeWalnut => self.set_theme(ThemePreset::EuropeanWalnut),
-            TrayCommand::ThemeDroplet => self.set_theme(ThemePreset::DropletBlue),
-            TrayCommand::ThemeObsidian => self.set_theme(ThemePreset::ObsidianPro),
-            TrayCommand::ThemeAlabaster => self.set_theme(ThemePreset::EditorialAlabaster),
-            TrayCommand::ThemeNoir => self.set_theme(ThemePreset::CoutureNoir),
             TrayCommand::ToggleAudioWave => {
                 self.cfg.enable_audio_wave = !self.cfg.enable_audio_wave;
                 self.audio_worker.set_enabled(self.cfg.enable_audio_wave);
@@ -84,26 +88,7 @@ impl AppState {
     pub fn set_theme(&mut self, theme: ThemePreset) {
         self.cfg.theme = theme;
         apply_backdrop(self.island_win.hwnd, self.cfg.backdrop, theme.prefers_dark_chrome());
-        self.spawn_center_ripple(crate::theme::palette::Rgba::from_rgb(46, 188, 255, 1.0));
         self.persist_and_redraw();
-    }
-
-    /// 在指定画布坐标激起一圈动态水滴波纹涟漪
-    pub fn spawn_ripple(&mut self, cx: f32, cy: f32, color: crate::theme::palette::Rgba) {
-        if !self.cfg.theme.has_droplet_marquee() {
-            return;
-        }
-        let idx = self.ripple_cursor % self.ripples.len();
-        self.ripples[idx] = crate::render::primitives::droplet_fx::WaterRipple::spawn(cx, cy, color);
-        self.ripple_cursor = self.ripple_cursor.wrapping_add(1);
-    }
-
-    /// 在胶囊本体中心激起水滴波纹
-    pub fn spawn_center_ripple(&mut self, color: crate::theme::palette::Rgba) {
-        let b = self.hits.body_rect;
-        let cx = (b.left + b.right) * 0.5;
-        let cy = (b.top + b.bottom) * 0.5;
-        self.spawn_ripple(cx, cy, color);
     }
 
     pub fn reset_center_top(&mut self) {
@@ -131,7 +116,6 @@ impl AppState {
         self.expanded = expand;
         if expand {
             self.active_notification = None;
-            self.spawn_center_ripple(crate::theme::palette::Rgba::from_rgb(46, 188, 255, 1.0));
             if self.cfg.click_through {
                 self.cfg.click_through = false;
                 set_click_through(self.island_win.hwnd, false);
@@ -175,17 +159,11 @@ impl AppState {
         }
 
         let fresh_pop = self.active_notification.is_none();
-        let ripple_col = if note.kind == NotifyKind::WeChat {
-            crate::theme::palette::Rgba::from_rgb(16, 204, 108, 1.0)
-        } else {
-            crate::theme::palette::Rgba::from_rgb(56, 188, 255, 1.0)
-        };
         self.active_notification = Some(note);
         if fresh_pop {
-            // 注入轻盈阻尼初速度 + 水滴涟漪，触发液态弹性「嘭」弹落动效
+            // 注入轻盈阻尼初速度，触发灵动岛丝滑弹性「嘭」弹落动效
             self.body_w.velocity += 240.0;
             self.body_h.velocity += 220.0;
-            self.spawn_center_ripple(ripple_col);
         }
         ensure_topmost(self.island_win.hwnd);
         unsafe { let _ = SetTimer(self.island_win.hwnd, TIMER_NOTIFY_EXPIRE_ID, 500, None); }
@@ -217,7 +195,6 @@ impl AppState {
 
     /// 响应浮窗左键单击，返回是否已被交互热区消费
     pub fn on_island_click(&mut self, dx: f32, dy: f32) -> bool {
-        self.spawn_ripple(dx, dy, crate::theme::palette::Rgba::from_rgb(48, 190, 255, 1.0));
         if hit_rect(dx, dy, self.hits.privacy_btn_rect) {
             self.toggle_privacy_mode();
             return true;

@@ -18,7 +18,6 @@ use crate::notify::shell_hook::ShellHookGuard;
 use crate::notify::IslandNotification;
 use crate::render::device::GraphicsShared;
 use crate::render::layouts::{IslandHitZones, IslandTab};
-use crate::render::primitives::droplet_fx::WaterRipple;
 use crate::render::primitives::walnut_craft::decode_walnut_bitmap;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::FontKit;
@@ -62,15 +61,12 @@ pub struct AppState {
     pub latest_audio: AudioSnapshot,
     pub active_notification: Option<IslandNotification>,
 
-    /// 灵动岛弹簧变形、水滴波纹与冰蓝跑马灯连续相位状态
+    /// 灵动岛弹簧变形与展开控制台状态
     pub scheduler: FrameScheduler,
     pub expanded: bool,
     pub active_tab: IslandTab,
     pub body_w: Spring1D,
     pub body_h: Spring1D,
-    pub marquee_phase: f32,
-    pub ripples: [WaterRipple; 3],
-    pub ripple_cursor: usize,
     pub session_suspended: bool,
     pub menu_open: bool,
 
@@ -144,9 +140,6 @@ impl AppState {
             active_tab: IslandTab::Network,
             body_w: Spring1D::island(PILL_COMPACT_W),
             body_h: Spring1D::island(PILL_COMPACT_H),
-            marquee_phase: 0.0,
-            ripples: [WaterRipple::default(); 3],
-            ripple_cursor: 0,
             session_suspended: false,
             menu_open: false,
             hits: IslandHitZones::default(),

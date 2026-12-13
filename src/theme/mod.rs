@@ -1,91 +1,126 @@
-// 高奢视觉主题引擎（默认欧式典藏胡桃木 × 复古黄铜，内置 5 套材质风格一键轮换）
+// 高奢视觉主题引擎（9 套典藏与实体器物风格一键轮换）
 
 pub mod metrics;
 pub mod palette;
+pub mod palette_craft;
 
-/// 内置五套灵动岛视觉主题
+/// 内置九套灵动岛实体器物与典藏视觉主题
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThemePreset {
-    /// 欧式典藏胡桃木 × 复古黄铜（默认）：真实欧式黑胡桃木纹 + 双金线黄铜镶嵌 + 古典衬线表盘
+    /// 1. 黑钛机甲 · 琥珀仪表（八角斜切装甲 + 微螺钉 + 琥珀背光与刻度）
+    MechaAmber,
+    /// 2. 液态水银 · 悬浮分体（三体分离有机收腰玻璃 + 冰蓝连接光束）
+    LiquidSplit,
+    /// 3. 赛博玻璃 · 真空灯管（两端滚花金属旋钮 + 玻璃圆管高光 + 橘紫双辉）
+    VacuumTube,
+    /// 4. 翡翠棱镜 · 黑曜水晶（多面钻石切面折射 + 祖母绿棱边）
+    EmeraldCrystal,
+    /// 5. 德系博朗 · 陶瓷铝壳（阳极银铝外框 + 暖白陶瓷槽 + 亮橙圆钮）
+    BraunCeramic,
+    /// 6. 瑞士制表 · 珍珠母贝（银金巴洛克表框 + 母贝雕花 + 蓝钢指针温表）
+    SwissHorology,
+    /// 7. 皇家瓷蓝 · 鎏金浮雕（韦奇伍德雾霾蓝瓷 + 珍珠滚边 + 月桂叶浮雕）
+    WedgwoodPorcelain,
+    /// 8. 意式洞石 · 实木格栅（两端胡桃木百叶格栅 + 意大利洞石面板 + 香槟金框）
+    TravertineVilla,
+    /// 9. 欧式胡桃木 · 复古黄铜（真实微距深胡桃木瘤纹 + 双金丝黄铜嵌边）
     EuropeanWalnut,
-    /// 黑曜水滴 · 冰蓝跑马灯：纯黑液态水滴表面 + 冰蓝环绕跑马灯 + 动态水波涟漪
-    DropletBlue,
-    /// 曜石高奢黑瓷：深曜石静态微渐变 + 顶边亮白菲涅尔高光 + 徕卡朱红点睛（极致省电）
-    ObsidianPro,
-    /// 暖米澎湃瓷釉：温润象牙陶瓷渐变 + 发丝暖灰描边 + 徕卡小红点
-    EditorialAlabaster,
-    /// 暗夜酒红高定：深勃艮第丝绒黑曜 + 香槟金光学高光环与双色流体声波
-    CoutureNoir,
 }
 
 impl Default for ThemePreset {
     fn default() -> Self {
-        Self::EuropeanWalnut
+        Self::MechaAmber
     }
 }
 
 impl ThemePreset {
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::MechaAmber => "mecha_amber",
+            Self::LiquidSplit => "liquid_split",
+            Self::VacuumTube => "vacuum_tube",
+            Self::EmeraldCrystal => "emerald_crystal",
+            Self::BraunCeramic => "braun_ceramic",
+            Self::SwissHorology => "swiss_horology",
+            Self::WedgwoodPorcelain => "wedgwood_porcelain",
+            Self::TravertineVilla => "travertine_villa",
             Self::EuropeanWalnut => "european_walnut",
-            Self::DropletBlue => "droplet_blue",
-            Self::ObsidianPro => "obsidian_pro",
-            Self::EditorialAlabaster => "editorial_alabaster",
-            Self::CoutureNoir => "couture_noir",
         }
     }
 
     pub fn display_name_zh(self) -> &'static str {
         match self {
-            Self::EuropeanWalnut => "欧式胡桃木 · 复古黄铜（默认）",
-            Self::DropletBlue => "黑曜水滴 · 冰蓝跑马灯",
-            Self::ObsidianPro => "曜石高奢黑瓷（静音省电）",
-            Self::EditorialAlabaster => "暖米澎湃瓷釉",
-            Self::CoutureNoir => "暗夜酒红高定",
+            Self::MechaAmber => "黑钛机甲 · 琥珀仪表",
+            Self::LiquidSplit => "液态水银 · 悬浮分体",
+            Self::VacuumTube => "赛博玻璃 · 真空灯管",
+            Self::EmeraldCrystal => "翡翠棱镜 · 黑曜水晶",
+            Self::BraunCeramic => "德系博朗 · 陶瓷铝壳",
+            Self::SwissHorology => "瑞士制表 · 珍珠母贝",
+            Self::WedgwoodPorcelain => "皇家瓷蓝 · 鎏金浮雕",
+            Self::TravertineVilla => "意式洞石 · 实木格栅",
+            Self::EuropeanWalnut => "欧式胡桃木 · 复古黄铜",
         }
     }
 
     pub fn short_label_zh(self) -> &'static str {
         match self {
-            Self::EuropeanWalnut => "胡桃木",
-            Self::DropletBlue => "水滴",
-            Self::ObsidianPro => "曜石",
-            Self::EditorialAlabaster => "瓷釉",
-            Self::CoutureNoir => "高定",
+            Self::MechaAmber => "机甲",
+            Self::LiquidSplit => "液态",
+            Self::VacuumTube => "灯管",
+            Self::EmeraldCrystal => "翡翠",
+            Self::BraunCeramic => "博朗",
+            Self::SwissHorology => "制表",
+            Self::WedgwoodPorcelain => "瓷蓝",
+            Self::TravertineVilla => "洞石",
+            Self::EuropeanWalnut => "胡桃",
         }
     }
 
     pub fn from_str(s: &str) -> Self {
         match s.trim().to_ascii_lowercase().as_str() {
-            "droplet_blue" | "droplet" => Self::DropletBlue,
-            "obsidian_pro" | "obsidian" => Self::ObsidianPro,
-            "editorial_alabaster" | "alabaster" | "light" => Self::EditorialAlabaster,
-            "couture_noir" | "noir" => Self::CoutureNoir,
-            _ => Self::EuropeanWalnut,
+            "mecha_amber" | "mecha" => Self::MechaAmber,
+            "liquid_split" | "liquid" => Self::LiquidSplit,
+            "vacuum_tube" | "tube" => Self::VacuumTube,
+            "emerald_crystal" | "crystal" => Self::EmeraldCrystal,
+            "braun_ceramic" | "braun" => Self::BraunCeramic,
+            "swiss_horology" | "swiss" => Self::SwissHorology,
+            "wedgwood_porcelain" | "wedgwood" => Self::WedgwoodPorcelain,
+            "travertine_villa" | "travertine" => Self::TravertineVilla,
+            "european_walnut" | "walnut" => Self::EuropeanWalnut,
+            _ => Self::MechaAmber,
         }
     }
 
     pub fn next(self) -> Self {
         match self {
-            Self::EuropeanWalnut => Self::DropletBlue,
-            Self::DropletBlue => Self::ObsidianPro,
-            Self::ObsidianPro => Self::EditorialAlabaster,
-            Self::EditorialAlabaster => Self::CoutureNoir,
-            Self::CoutureNoir => Self::EuropeanWalnut,
+            Self::MechaAmber => Self::LiquidSplit,
+            Self::LiquidSplit => Self::VacuumTube,
+            Self::VacuumTube => Self::EmeraldCrystal,
+            Self::EmeraldCrystal => Self::BraunCeramic,
+            Self::BraunCeramic => Self::SwissHorology,
+            Self::SwissHorology => Self::WedgwoodPorcelain,
+            Self::WedgwoodPorcelain => Self::TravertineVilla,
+            Self::TravertineVilla => Self::EuropeanWalnut,
+            Self::EuropeanWalnut => Self::MechaAmber,
         }
     }
 
     pub fn prefers_dark_chrome(self) -> bool {
-        !matches!(self, Self::EditorialAlabaster)
+        matches!(
+            self,
+            Self::MechaAmber
+                | Self::LiquidSplit
+                | Self::VacuumTube
+                | Self::EmeraldCrystal
+                | Self::EuropeanWalnut
+        )
     }
 
-    /// 是否启用欧式实木木纹与复古黄铜双嵌边工艺
-    pub fn is_european_walnut(self) -> bool {
-        matches!(self, Self::EuropeanWalnut)
-    }
-
-    /// 是否启用持续冰蓝跑马灯与液态水滴动态特效
-    pub fn has_droplet_marquee(self) -> bool {
-        matches!(self, Self::DropletBlue)
+    /// 展开态大数字是否优先使用古典衬线字体
+    pub fn uses_serif_figures(self) -> bool {
+        matches!(
+            self,
+            Self::SwissHorology | Self::WedgwoodPorcelain | Self::EuropeanWalnut
+        )
     }
 }
