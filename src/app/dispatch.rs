@@ -10,25 +10,25 @@ use windows::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 use super::messages::{TIMER_ANIM_ID, TIMER_NOTIFY_EXPIRE_ID};
 use super::state::AppState;
 use crate::core::wic_decode;
+use crate::notify::NotifyKind;
 use crate::render::gpu_shadow::ShadowSpec;
 use crate::render::layouts::{draw_unified_island, IslandRenderParams};
+use crate::render::pbr::shading::ShellVisualMode;
 use crate::render::primitives::color_extract::extract_accent_color;
-use crate::theme::metrics::{
-    body_rect_in_canvas, PILL_EXPANDED_H, PILL_EXPANDED_W, PILL_NOTIFY_H, PILL_NOTIFY_W,
-};
+use crate::theme::metrics::{body_rect_in_canvas, PILL_EXPANDED_H, PILL_EXPANDED_W};
 use crate::theme::palette::{Rgba, ThemePalette};
 use crate::theme::ThemePreset;
 
 impl AppState {
-    /// 计算灵动岛当前应达成的目标本体 DIP 尺寸（按每款皮肤专属黄金纵横比弹性形变！）
+    /// 计算灵动岛当前应达成的目标本体 DIP 尺寸（通知态始终保持当前皮肤专属黄金比例，彻底告别僵硬卡壳！）
     pub fn desired_body_size(&self) -> (f32, f32) {
-        if self.active_notification.is_some() {
-            (PILL_NOTIFY_W, PILL_NOTIFY_H)
-        } else if self.expanded {
+        if self.expanded {
             (PILL_EXPANDED_W, PILL_EXPANDED_H)
         } else {
             let (bw, bh) = self.cfg.theme.compact_body_size();
-            if self.cfg.enable_audio_wave
+            if self.active_notification.is_some() {
+                (bw, bh)
+            } else if self.cfg.enable_audio_wave
                 && (self.latest_audio.is_audible
                     || self.latest_audio.title_len > 0
                     || self.album_cover.is_some())
@@ -148,11 +148,17 @@ impl AppState {
         let pbr_cache = &mut self.pbr_cache;
         let gpu_shadow = &mut self.gpu_shadow;
 
-        let shadow_spec = shadow_spec_for(preset, &pal);
+        let shell_mode = match note_ref {
+            None => ShellVisualMode::Compact,
+            Some(_) if self.cfg.notify_privacy_mode => ShellVisualMode::NotifyPrivacy,
+            Some(n) if n.kind == NotifyKind::WeChat => ShellVisualMode::NotifyWeChat,
+            Some(_) => ShellVisualMode::NotifySystem,
+        };
+        let shadow_spec = shadow_spec_for(preset, &pal, shell_mode);
         let need_recreate = self.island_win.surface.draw_frame(&self.shared, |ctx, cw, ch| {
             let body = body_rect_in_canvas(cw, ch);
-            let pbr_bmp = if note_ref.is_none() && !expanded {
-                pbr_cache.get_or_render(ctx, preset, cw, ch, body, false)
+            let pbr_bmp = if !expanded {
+                pbr_cache.get_or_render(ctx, preset, cw, ch, body, shell_mode, false)
             } else {
                 None
             };
@@ -208,13 +214,18 @@ impl AppState {
     }
 }
 
-fn shadow_spec_for(preset: ThemePreset, pal: &ThemePalette) -> ShadowSpec {
-    let ambient_glow = match preset {
-        ThemePreset::MechaAmber => Some((Rgba::from_rgb(252, 174, 72, 0.42), 11.0)),
-        ThemePreset::LiquidSplit => Some((Rgba::from_rgb(86, 176, 255, 0.36), 11.0)),
-        ThemePreset::VacuumTube => Some((Rgba::from_rgb(232, 92, 186, 0.36), 12.0)),
-        ThemePreset::EmeraldCrystal => Some((Rgba::from_rgb(56, 224, 168, 0.34), 11.0)),
-        _ => None,
+fn shadow_spec_for(preset: ThemePreset, pal: &ThemePalette, mode: ShellVisualMode) -> ShadowSpec {
+    let ambient_glow = match mode {
+        ShellVisualMode::NotifyWeChat => Some((Rgba::from_rgb(36, 196, 114, 0.34), 11.0)),
+        ShellVisualMode::NotifySystem => Some((Rgba::from_rgb(76, 154, 246, 0.32), 11.0)),
+        ShellVisualMode::NotifyPrivacy => None,
+        ShellVisualMode::Compact => match preset {
+            ThemePreset::MechaAmber => Some((Rgba::from_rgb(252, 174, 72, 0.42), 11.0)),
+            ThemePreset::LiquidSplit => Some((Rgba::from_rgb(86, 176, 255, 0.36), 11.0)),
+            ThemePreset::VacuumTube => Some((Rgba::from_rgb(232, 92, 186, 0.36), 12.0)),
+            ThemePreset::EmeraldCrystal => Some((Rgba::from_rgb(56, 224, 168, 0.34), 11.0)),
+            _ => None,
+        },
     };
     ShadowSpec {
         color: pal.shadow_color,

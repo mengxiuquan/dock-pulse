@@ -2,6 +2,7 @@
 
 pub mod island_expanded;
 pub mod island_tabs;
+pub mod notify_banner;
 pub mod unified_island;
 
 use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
@@ -139,13 +140,13 @@ pub fn draw_unified_island(
         }
     }
 
-    // 2. 用安全裁剪矩形绘制内部精密微仪表 / 通知横幅 / 展开控制台（带底部独立展开耳/下巴/水滴坠的主题放宽下边距）
+    // 2. 用安全裁剪矩形绘制内部精密微仪表 / 皮肤原生通知 / 展开控制台（带底部独立展开耳/下巴/水滴坠的主题放宽下边距）
     let mut hits = IslandHitZones { body_rect: body, ..Default::default() };
     let has_bottom_tab = matches!(
         p.preset,
         ThemePreset::MechaFrost | ThemePreset::LabAcrylic | ThemePreset::FlipClock | ThemePreset::CrescentGlass
     );
-    let clip = if has_bottom_tab && !p.expanded && p.notification.is_none() {
+    let clip = if has_bottom_tab && !p.expanded {
         D2D_RECT_F { bottom: body.bottom + 18.0, ..body }
     } else {
         body
@@ -153,10 +154,11 @@ pub fn draw_unified_island(
     unsafe { ctx.PushAxisAlignedClip(&clip, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE); }
 
     if let Some(note) = p.notification {
-        unified_island::draw_notification_banner(
+        notify_banner::draw_skin_adapted_notification(
             ctx,
             fonts,
             body,
+            p.preset,
             note,
             p.notify_privacy_mode,
             p.palette,

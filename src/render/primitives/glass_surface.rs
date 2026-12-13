@@ -123,6 +123,7 @@ pub fn draw_play_pause_glyph(
 }
 
 /// 通知横幅左侧精雕消息徽标（圆角色块 + 极简双气泡图形）
+#[allow(dead_code)]
 pub fn draw_notify_badge(ctx: &ID2D1DeviceContext, rect: D2D_RECT_F, bg: Rgba) {
     let rr = D2D1_ROUNDED_RECT { rect, radiusX: 10.0, radiusY: 10.0 };
     let cx = (rect.left + rect.right) * 0.5;

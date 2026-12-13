@@ -8,7 +8,7 @@ use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 use super::math3d::{
     bevel_height, sd_circle, sd_polygon, sd_round_box, smin, smoothstep, Vec3,
 };
-use super::shading::{shade_3d_gem_sphere, shade_blown_glass, shade_metal, Color4};
+use super::shading::{shade_3d_gem_sphere, shade_blown_glass, shade_metal, Color4, ShellVisualMode};
 
 /// 通用 3D 凹陷金属一字槽精密螺丝叠加器
 fn apply_3d_screw(base: Color4, x: f32, y: f32, sx: f32, sy: f32, r: f32, gold: bool) -> Color4 {
@@ -37,8 +37,8 @@ fn apply_3d_screw(base: Color4, x: f32, y: f32, sx: f32, sy: f32, r: f32, gold: 
     Color4::new(col.x, col.y, col.z, 1.0)
 }
 
-/// 14. 机械翻页 · 拉丝铝表（真 CNC 3D 倒角拉丝铝机身 + 底部一体梯形下巴 + 28 齿 3D 滚花红宝表冠 + 四颗凹孔螺丝）
-pub fn eval_flip_clock(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 14. 机械翻页 · 拉丝铝表（洁净 MacBook 级 CNC 阳极细砂银铝机身 + 32 齿 3D 滚花红/绿宝石表冠 + 凹孔螺丝）
+pub fn eval_flip_clock(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let cx = (body.left + body.right) * 0.5;
     let cy = (body.top + body.bottom) * 0.5;
     let hx = (body.right - body.left) * 0.5;
@@ -79,7 +79,8 @@ pub fn eval_flip_clock(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     let dzdy = (h_fn(x, y + eps) - h_fn(x, y - eps)) / (2.0 * eps);
     let n = Vec3::new(-dzdx, -dzdy, 1.0).norm();
 
-    let alum = shade_metal(n, x, y, Vec3::new(0.84, 0.86, 0.89), 0.28, true, false, 1.0);
+    // 洁净高明度阳极氧化细砂银铝（彻底消除粗糙脏黑条纹！）
+    let alum = shade_metal(n, x, y, Vec3::new(0.90, 0.91, 0.93), 0.34, false, false, 1.0);
     let mut out = Color4::new(alum.x, alum.y, alum.z, cov);
 
     // 左端 3D 精密滚花金属刻度表冠 + 深邃红宝石光学球镜头
@@ -112,16 +113,12 @@ pub fn eval_flip_clock(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
             let m = shade_metal(nb, x, y, Vec3::new(0.85, 0.87, 0.90), 0.22, false, false, 1.0);
             Color4::new(m.x, m.y, m.z, 1.0)
         } else {
-            shade_3d_gem_sphere(
-                x,
-                y,
-                bezel_cx,
-                cy,
-                bezel_r * 0.60,
+            let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
                 Vec3::new(0.98, 0.34, 0.36),
                 Vec3::new(0.66, 0.08, 0.12),
                 Vec3::new(0.20, 0.02, 0.04),
-            )
+            ));
+            shade_3d_gem_sphere(x, y, bezel_cx, cy, bezel_r * 0.60, ghi, gmid, gdeep)
         };
         let bcov = 1.0 - smoothstep(-0.6, 0.7, d_bez);
         out = Color4::new(col.r, col.g, col.b, col.a * bcov).over(out);
@@ -139,8 +136,8 @@ pub fn eval_flip_clock(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     out
 }
 
-/// 12. 实验室铝 · 阶梯亚克力（CNC 哑光铝座 C 型抱圆 + 左抛光银环炽橙红穹顶钮 + 3D 阶梯厚亚克力透明盖 + 凹陷方盒 + 右下拉舌）
-pub fn eval_lab_acrylic(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 12. 实验室铝 · 阶梯亚克力（洁净 CNC 哑光银铝 C 型抱圆 + 左抛光银环穹顶钮 + 3D 阶梯厚亚克力盖）
+pub fn eval_lab_acrylic(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let l = body.left;
     let r = body.right;
     let t = body.top;
@@ -198,16 +195,12 @@ pub fn eval_lab_acrylic(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
             let m = shade_metal(n, x, y, Vec3::new(0.88, 0.88, 0.86), 0.16, true, true, 1.0);
             Color4::new(m.x, m.y, m.z, 1.0)
         } else {
-            shade_3d_gem_sphere(
-                x,
-                y,
-                knob_cx,
-                cy,
-                knob_r * 0.63,
+            let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
                 Vec3::new(1.0, 0.54, 0.16),
                 Vec3::new(0.92, 0.22, 0.05),
                 Vec3::new(0.42, 0.06, 0.02),
-            )
+            ));
+            shade_3d_gem_sphere(x, y, knob_cx, cy, knob_r * 0.63, ghi, gmid, gdeep)
         };
         return Color4::new(col.r, col.g, col.b, col.a * cov);
     }
@@ -224,7 +217,7 @@ pub fn eval_lab_acrylic(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
         let h_b = |px: f32, py: f32| -> f32 { bevel_height(sdf_base(px, py), 4.0, 4.8) };
         let eps = 0.8;
         let n = Vec3::new(-(h_b(x + eps, y) - h_b(x - eps, y)) / (2.0 * eps), -(h_b(x, y + eps) - h_b(x, y - eps)) / (2.0 * eps), 1.0).norm();
-        let metal = shade_metal(n, x, y, Vec3::new(0.84, 0.83, 0.80), 0.34, true, true, 1.0);
+        let metal = shade_metal(n, x, y, Vec3::new(0.90, 0.89, 0.87), 0.38, false, true, 1.0);
         out = Color4::new(metal.x, metal.y, metal.z, cov);
 
         // 左圆钮与阶梯亚克力投在铝底座上的真实定向深阴影！
@@ -265,8 +258,8 @@ pub fn eval_lab_acrylic(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     out
 }
 
-/// 11. 白瓷机甲 · 冰晶分体（真 3D 四体分离斜切冰晶装甲 + 珊瑚红核圆盾 + 底部悬浮展开耳！）
-pub fn eval_mecha_frost(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 11. 白瓷机甲 · 冰晶分体（真 3D 四体分离斜切冰晶装甲 + 珊瑚红/通知变色核圆盾 + 底部悬浮展开耳！）
+pub fn eval_mecha_frost(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let l = body.left;
     let r = body.right;
     let t = body.top;
@@ -333,25 +326,21 @@ pub fn eval_mecha_frost(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     let n = Vec3::new(-(h_fn(x + eps, y) - h_fn(x - eps, y)) / (2.0 * eps), -(h_fn(x, y + eps) - h_fn(x, y - eps)) / (2.0 * eps), 1.0).norm();
     let mut g = shade_blown_glass(n, 0.65, Vec3::new(0.95, 0.97, 1.00), Vec3::new(0.60, 0.68, 0.78), false, 0.82);
 
-    // 左独立冰晶圆盾核心嵌入发光 3D 珊瑚红球
+    // 左独立冰晶圆盾核心嵌入发光 3D 珊瑚红/通知变色球
     if sd_circle(x, y, pod_cx, cy, pod_r) < 0.0 {
-        let gem = shade_3d_gem_sphere(
-            x,
-            y,
-            pod_cx,
-            cy,
-            pod_r * 0.40,
+        let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
             Vec3::new(1.0, 0.56, 0.44),
             Vec3::new(0.96, 0.28, 0.20),
             Vec3::new(0.56, 0.10, 0.08),
-        );
+        ));
+        let gem = shade_3d_gem_sphere(x, y, pod_cx, cy, pod_r * 0.40, ghi, gmid, gdeep);
         g = gem.over(g);
     }
     Color4::new(g.r, g.g, g.b, g.a * cov)
 }
 
-/// 1. 黑钛机甲 · 琥珀仪表（真 CNC 八角斜切喷砂黑钛装甲 + 内凹深黑玻璃仪表屏 + 四颗黄铜六角螺钉 + 左红宝石瞄准镜！）
-pub fn eval_mecha_amber(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 1. 黑钛机甲 · 琥珀仪表（真 CNC 八角斜切喷砂黑钛装甲 + 内凹深黑玻璃仪表屏 + 四颗黄铜六角螺钉 + 左光学宝石眼！）
+pub fn eval_mecha_amber(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let l = body.left;
     let r = body.right;
     let t = body.top;
@@ -407,17 +396,13 @@ pub fn eval_mecha_amber(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
         Color4::new((ti.x + edge_glow * 0.52).min(1.0), (ti.y + edge_glow * 0.32).min(1.0), (ti.z + edge_glow * 0.12).min(1.0), cov)
     };
 
-    // 左端深凹红宝石光学仪眼
-    let gem = shade_3d_gem_sphere(
-        x,
-        y,
-        l + 36.0,
-        cy,
-        (h * 0.26).clamp(11.0, 15.0),
+    // 左端深凹红宝石/通知绿宝石光学仪眼
+    let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
         Vec3::new(1.0, 0.42, 0.36),
         Vec3::new(0.82, 0.12, 0.10),
         Vec3::new(0.24, 0.02, 0.02),
-    );
+    ));
+    let gem = shade_3d_gem_sphere(x, y, l + 36.0, cy, (h * 0.25).clamp(11.0, 15.0), ghi, gmid, gdeep);
     out = gem.over(out);
 
     // 四颗黄铜精密微螺钉
@@ -429,7 +414,7 @@ pub fn eval_mecha_amber(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
 }
 
 /// 3. 赛博玻璃 · 真空灯管（真 3D 圆柱高透黑曜玻璃管 + 左右 3D 滚花旋钮金属端盖 + 橘紫霓虹管壁折射！）
-pub fn eval_vacuum_tube(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+pub fn eval_vacuum_tube(x: f32, y: f32, body: D2D_RECT_F, _mode: ShellVisualMode) -> Color4 {
     let l = body.left;
     let r = body.right;
     let t = body.top;
@@ -478,7 +463,7 @@ pub fn eval_vacuum_tube(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
 }
 
 /// 4. 翡翠棱镜 · 黑曜水晶（真 3D 钻石切割多面体法线 + 翡翠晶棱高光 + 内部墨绿透明吸收！）
-pub fn eval_emerald_crystal(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+pub fn eval_emerald_crystal(x: f32, y: f32, body: D2D_RECT_F, _mode: ShellVisualMode) -> Color4 {
     let l = body.left;
     let r = body.right;
     let t = body.top;

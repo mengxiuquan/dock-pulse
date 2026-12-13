@@ -157,10 +157,10 @@ fn route_message(
 
         WM_NCHITTEST => {
             let (dx, dy) = screen_lparam_to_dip(hwnd, lparam);
-            if !hit_rect(dx, dy, app.hits.body_rect) {
-                Some(LRESULT(HTTRANSPARENT as isize))
-            } else if app.is_interactive_hit(dx, dy) {
+            if app.is_interactive_hit(dx, dy) {
                 Some(LRESULT(HTCLIENT as isize))
+            } else if !hit_rect(dx, dy, app.hits.body_rect) {
+                Some(LRESULT(HTTRANSPARENT as isize))
             } else {
                 Some(LRESULT(HTCAPTION as isize))
             }

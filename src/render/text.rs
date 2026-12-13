@@ -31,8 +31,9 @@ pub struct FontKit {
     pub dwrite: IDWriteFactory,
     pub tnum_typo: IDWriteTypography,
     pub label_xs: IDWriteTextFormat,       // 9.5 DIP 极薄胶囊微标 (CPU / GPU / SSD / NET)
-    pub value_pill: IDWriteTextFormat,     // 12.5 DIP 极薄胶囊等宽读数 (44° / 12% / 1.4M)
-    pub rate_dual: IDWriteTextFormat,      // 10.2 DIP 双行上下行并发网速 (↑12K / ↓1.8M)
+    pub value_pill: IDWriteTextFormat,     // 13.5 DIP 极薄胶囊等宽读数 (44° / 12% / 1.4M)
+    pub value_flip: IDWriteTextFormat,     // 16.0 DIP 机械翻页窗大号精雕等宽数字
+    pub rate_dual: IDWriteTextFormat,      // 10.5 DIP 双行上下行并发网速 (↑12K / ↓1.8M)
     pub value_lg: IDWriteTextFormat,       // 26.0 DIP 展开控制台轻盈无衬线大读数
     pub value_serif_lg: IDWriteTextFormat, // 26.0 DIP 欧式胡桃木主题古典衬线表盘大读数
     pub title_zh: IDWriteTextFormat,       // 12.5 DIP SemiBold 中文标题（歌名 / 通知应用名）
@@ -63,8 +64,9 @@ impl FontKit {
             dwrite: dwrite.clone(),
             tnum_typo,
             label_xs: make_format(dwrite, ui_font, 9.5, DWRITE_FONT_WEIGHT_MEDIUM)?,
-            value_pill: make_format(dwrite, ui_font, 12.5, DWRITE_FONT_WEIGHT_SEMI_BOLD)?,
-            rate_dual: make_format(dwrite, ui_font, 10.2, DWRITE_FONT_WEIGHT_MEDIUM)?,
+            value_pill: make_format(dwrite, ui_font, 13.5, DWRITE_FONT_WEIGHT_SEMI_BOLD)?,
+            value_flip: make_format(dwrite, ui_font, 16.0, DWRITE_FONT_WEIGHT_SEMI_BOLD)?,
+            rate_dual: make_format(dwrite, ui_font, 10.5, DWRITE_FONT_WEIGHT_MEDIUM)?,
             value_lg: make_format(dwrite, ui_font, 26.0, DWRITE_FONT_WEIGHT_LIGHT)?,
             value_serif_lg: make_format(dwrite, serif_font, 25.0, DWRITE_FONT_WEIGHT_NORMAL)?,
             title_zh: make_format(dwrite, zh_font, 12.5, DWRITE_FONT_WEIGHT_SEMI_BOLD)?,

@@ -8,10 +8,10 @@ use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 use super::math3d::{
     bevel_height, guilloche_wave, sd_circle, sd_round_box, smoothstep, value_noise, Vec3,
 };
-use super::shading::{shade_3d_gem_sphere, shade_ceramic, shade_metal, Color4};
+use super::shading::{shade_3d_gem_sphere, shade_ceramic, shade_metal, Color4, ShellVisualMode};
 
-/// 5. 德系博朗 · 陶瓷铝壳（真 3D 阳极拉丝银铝外圈 + 深凹哑光奶白陶瓷槽 + 物理凸起亮橙圆键 + 双微银螺钉）
-pub fn eval_braun_ceramic(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 5. 德系博朗 · 陶瓷铝壳（洁净 3D 阳极银铝外圈 + 深凹哑光奶白陶瓷槽 + 物理凸起圆键）
+pub fn eval_braun_ceramic(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let cx = (body.left + body.right) * 0.5;
     let cy = (body.top + body.bottom) * 0.5;
     let hx = (body.right - body.left) * 0.5;
@@ -67,24 +67,20 @@ pub fn eval_braun_ceramic(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
             let c = shade_ceramic(nb, x, y, Vec3::new(0.97, 0.96, 0.94), 0.55, true, 1.0);
             Color4::new(c.x, c.y, c.z, 1.0)
         } else {
-            shade_3d_gem_sphere(
-                x,
-                y,
-                btn_cx,
-                cy,
-                btn_r * 0.36,
+            let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
                 Vec3::new(1.0, 0.54, 0.24),
                 Vec3::new(0.92, 0.34, 0.14),
                 Vec3::new(0.62, 0.18, 0.06),
-            )
+            ));
+            shade_3d_gem_sphere(x, y, btn_cx, cy, btn_r * 0.36, ghi, gmid, gdeep)
         };
         out = Color4::new(col.r, col.g, col.b, 1.0 - smoothstep(-0.6, 0.7, d_btn)).over(out);
     }
     out
 }
 
-/// 6. 瑞士制表 · 珍珠母贝（双阶 3D 银铂与 18K 鎏金表壳 + 真实 Guilloché 车床机雕法线盘 + 切面红宝石表冠）
-pub fn eval_swiss_horology(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 6. 瑞士制表 · 珍珠母贝（双阶 3D 银铂与 18K 鎏金表壳 + 真实 Guilloché 车床机雕法线盘 + 切面红/绿宝石表冠）
+pub fn eval_swiss_horology(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let cx = (body.left + body.right) * 0.5;
     let cy = (body.top + body.bottom) * 0.5;
     let hx = (body.right - body.left) * 0.5;
@@ -141,16 +137,12 @@ pub fn eval_swiss_horology(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
             let m = shade_metal(nc, x, y, Vec3::new(0.84, 0.84, 0.82), 0.16, false, true, 1.0);
             Color4::new(m.x, m.y, m.z, 1.0)
         } else {
-            shade_3d_gem_sphere(
-                x,
-                y,
-                cr_cx,
-                cy,
-                cr_r * 0.66,
+            let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
                 Vec3::new(0.98, 0.34, 0.48),
                 Vec3::new(0.72, 0.08, 0.22),
                 Vec3::new(0.28, 0.02, 0.08),
-            )
+            ));
+            shade_3d_gem_sphere(x, y, cr_cx, cy, cr_r * 0.66, ghi, gmid, gdeep)
         };
         out = Color4::new(col.r, col.g, col.b, 1.0 - smoothstep(-0.6, 0.7, d_cr)).over(out);
     }
@@ -158,7 +150,7 @@ pub fn eval_swiss_horology(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
 }
 
 /// 7. 皇家瓷蓝 · 鎏金浮雕（韦奇伍德莫兰迪釉蓝骨瓷 + 3D 洁白浮雕珍珠滚边 + 鎏金内框 + 骨瓷白釉内盘）
-pub fn eval_wedgwood_porcelain(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+pub fn eval_wedgwood_porcelain(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let cx = (body.left + body.right) * 0.5;
     let cy = (body.top + body.bottom) * 0.5;
     let hx = (body.right - body.left) * 0.5;
@@ -203,17 +195,13 @@ pub fn eval_wedgwood_porcelain(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     let _ = PI;
     let mut out = Color4::new(col.x, col.y, col.z, cov);
 
-    // 左端鎏金托盘珊瑚朱红宝石
-    let g = shade_3d_gem_sphere(
-        x,
-        y,
-        body.left + hy + 4.0,
-        cy,
-        (hy * 0.34).clamp(10.0, 14.0),
+    // 左端鎏金托盘珊瑚朱红/通知变色宝石
+    let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
         Vec3::new(0.98, 0.54, 0.44),
         Vec3::new(0.86, 0.34, 0.26),
         Vec3::new(0.48, 0.16, 0.12),
-    );
+    ));
+    let g = shade_3d_gem_sphere(x, y, body.left + hy + 4.0, cy, (hy * 0.34).clamp(10.0, 14.0), ghi, gmid, gdeep);
     col = Vec3::new(out.r, out.g, out.b);
     let _ = col;
     out = g.over(out);
@@ -221,7 +209,7 @@ pub fn eval_wedgwood_porcelain(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
 }
 
 /// 8. 意式洞石 · 实木格栅（3D 香槟金椭圆框 + 左右真实 3D 凹凸深胡桃木百叶竖棱 + 天然孔隙洞石大理石面板！）
-pub fn eval_travertine_villa(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+pub fn eval_travertine_villa(x: f32, y: f32, body: D2D_RECT_F, _mode: ShellVisualMode) -> Color4 {
     let cx = (body.left + body.right) * 0.5;
     let cy = (body.top + body.bottom) * 0.5;
     let hx = (body.right - body.left) * 0.5;
@@ -270,7 +258,7 @@ pub fn eval_travertine_villa(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
 }
 
 /// 9. 欧式胡桃木 · 复古黄铜（3D 拉丝复古黄铜双嵌边 + 真实多层油漆木纹光泽弧面 + 暗角手工包浆）
-pub fn eval_european_walnut(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+pub fn eval_european_walnut(x: f32, y: f32, body: D2D_RECT_F, _mode: ShellVisualMode) -> Color4 {
     let cx = (body.left + body.right) * 0.5;
     let cy = (body.top + body.bottom) * 0.5;
     let hx = (body.right - body.left) * 0.5;

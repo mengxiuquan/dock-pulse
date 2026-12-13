@@ -6,10 +6,10 @@ use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 use super::math3d::{
     bevel_height, sd_capsule, sd_circle, sd_ellipse, sd_round_box, smin, smoothstep, Vec3,
 };
-use super::shading::{shade_3d_gem_sphere, shade_blown_glass, shade_metal, Color4};
+use super::shading::{shade_3d_gem_sphere, shade_blown_glass, shade_metal, Color4, ShellVisualMode};
 
-/// 13. 琥珀液滴 · 吹制玻璃（真实 3D Metaball 球体融合 + 悬浮实心凝珠透过外玻璃球折射 + 双折射亮环 + 曲面软箱反光！）
-pub fn eval_amber_drop(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 13. 琥珀液滴 · 吹制玻璃（真实 3D Metaball 吹制玻璃双棱 TIR 折光 + 洁净清澈微穹玻璃腹 + 通知态凝珠物理变色！）
+pub fn eval_amber_drop(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let l = body.left;
     let r = body.right;
     let t = body.top;
@@ -17,25 +17,19 @@ pub fn eval_amber_drop(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     let h = b - t;
     let cy = (t + b) * 0.5;
 
-    // 1. 左侧独立晶莹吹制玻璃球（饱满 3D 球体，内悬实心琥珀珊瑚凝珠！）
+    // 1. 左侧独立晶莹吹制玻璃球（内悬实心凝珠：常驻琥珀珊瑚 / 微信祖母绿 / 系统蓝宝 / 隐私冷白珍珠）
     let orb_r = (h * 0.215).clamp(16.0, 22.0);
     let orb_cx = l + orb_r + 4.0;
     let d_orb = sd_circle(x, y, orb_cx, cy, orb_r);
     if d_orb < 1.5 {
         let cov = 1.0 - smoothstep(-0.7, 0.8, d_orb);
         if cov > 0.001 {
-            // 先算内部悬浮实心暖珊瑚琥珀凝珠（半径约外球 48%，透过折射玻璃显影）
-            let core = shade_3d_gem_sphere(
-                x,
-                y,
-                orb_cx,
-                cy + 0.4,
-                orb_r * 0.50,
+            let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
                 Vec3::new(0.96, 0.46, 0.28),
                 Vec3::new(0.76, 0.26, 0.14),
                 Vec3::new(0.42, 0.12, 0.06),
-            );
-            // 外层 3D 吹制玻璃球表面法线
+            ));
+            let core = shade_3d_gem_sphere(x, y, orb_cx, cy + 0.4, orb_r * 0.48, ghi, gmid, gdeep);
             let dx = (x - orb_cx) / orb_r;
             let dy = (y - cy) / orb_r;
             let z = (1.0 - (dx * dx + dy * dy).min(0.999)).sqrt();
@@ -43,18 +37,18 @@ pub fn eval_amber_drop(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
             let glass = shade_blown_glass(
                 n,
                 z,
-                Vec3::new(0.97, 0.93, 0.87),
-                Vec3::new(0.56, 0.34, 0.18),
+                Vec3::new(0.97, 0.92, 0.84),
+                Vec3::new(0.42, 0.21, 0.08),
                 true,
-                0.28,
+                0.30,
             );
-            let mut merged = glass.over(Color4::new(core.r, core.g, core.b, core.a * 0.92));
+            let mut merged = glass.over(Color4::new(core.r, core.g, core.b, core.a * 0.94));
             merged.a = (merged.a * cov).clamp(0.0, 1.0);
             return merged;
         }
     }
 
-    // 2. 右侧一体 3D Metaball 吹制玻璃葫芦（左饱满圆腹 + 性感收腰 + 右饱满圆腹 + 晶莹拉丝瓶颈 + 圆润尾泡！）
+    // 2. 右侧一体 3D Metaball 吹制玻璃葫芦（左饱满圆腹 + 优雅收腰 + 右饱满圆腹 + 晶莹拉丝瓶颈 + 圆润尾泡！）
     let main_l = orb_cx + orb_r + 16.0;
     let main_w = (r - main_l).max(260.0);
     let r_big = h * 0.48;
@@ -66,7 +60,6 @@ pub fn eval_amber_drop(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     let neck_x = (c2x + tail_x) * 0.5 + 8.0;
 
     let sdf_blob = |px: f32, py: f32| -> f32 {
-        // 用椭球 + Metaball 光滑融合精确雕塑出原图饱满双峰收腰与细颈尾泡！
         let d1 = sd_ellipse(px, py, c1x, cy, r_big * 1.18, r_big);
         let d2 = sd_ellipse(px, py, c2x, cy, r_big * 1.24, r_big);
         let bridge = sd_capsule(px, py, c1x, cy, c2x, cy, h * 0.255);
@@ -87,19 +80,25 @@ pub fn eval_amber_drop(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
         return Color4::transparent();
     }
 
-    // 真实 3D 吹制玻璃曲面高度场 z(x,y) 与高精度中心差分法线！
-    let max_z = h * 0.44;
+    // 关键物理修正：边缘 14px 陡峭起弧拉出锋利深焦糖 TIR 折光双棱与丝滑长灯带，腹中平润微穹绝不鼓成廉价气球！
+    let rim_depth = (h * 0.20).clamp(12.0, 20.0);
+    let max_z = rim_depth * 0.92;
     let height_at = |px: f32, py: f32| -> f32 {
         let sd = sdf_blob(px, py);
         if sd >= 0.0 {
             return 0.0;
         }
-        // 真实厚玻璃圆润穹顶剖面（边缘陡峭起弧产生强烈菲涅耳折射，腹中平滑饱满不扭曲文字）
-        let depth = (-sd / (h * 0.36)).clamp(0.0, 1.0);
-        max_z * (1.0 - (1.0 - depth).powf(2.15)).sqrt()
+        let inside = -sd;
+        if inside < rim_depth {
+            let u = 1.0 - inside / rim_depth;
+            max_z * (1.0 - u * u).max(0.0).sqrt()
+        } else {
+            // 中腹极其优雅平滑的浅弧，不发白不起雾、高光丝带顺着双峰轮廓自然流动！
+            max_z + ((inside - rim_depth) * 0.055).min(2.2)
+        }
     };
 
-    let eps = 1.15;
+    let eps = 1.0;
     let zc = height_at(x, y);
     let dzdx = (height_at(x + eps, y) - height_at(x - eps, y)) / (2.0 * eps);
     let dzdy = (height_at(x, y + eps) - height_at(x, y - eps)) / (2.0 * eps);
@@ -108,24 +107,24 @@ pub fn eval_amber_drop(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     let mut glass = shade_blown_glass(
         n,
         (zc / max_z).clamp(0.0, 1.0),
-        Vec3::new(0.96, 0.89, 0.79),  // 温润蜜糖香槟琥珀腹体
-        Vec3::new(0.40, 0.19, 0.06),  // 深邃浓郁焦糖琥珀边缘折光吸收
+        Vec3::new(0.95, 0.88, 0.78),
+        Vec3::new(0.36, 0.17, 0.05),
         true,
-        0.74,
+        0.72,
     );
 
-    // 细颈折射高光增亮（颈部曲面曲率高，自然泛起一抹暖香槟丝光）
-    let neck_focus = (-((x - neck_x) / 14.0).powi(2)).exp() * smoothstep(0.15, 0.95, 1.0 - (y - cy).abs() / (h * 0.25));
-    glass.r = (glass.r + neck_focus * 0.14).clamp(0.0, 1.0);
-    glass.g = (glass.g + neck_focus * 0.12).clamp(0.0, 1.0);
-    glass.b = (glass.b + neck_focus * 0.09).clamp(0.0, 1.0);
+    // 细颈折射高光
+    let neck_focus = (-((x - neck_x) / 12.0).powi(2)).exp() * smoothstep(0.15, 0.95, 1.0 - (y - cy).abs() / (h * 0.25));
+    glass.r = (glass.r + neck_focus * 0.12).clamp(0.0, 1.0);
+    glass.g = (glass.g + neck_focus * 0.10).clamp(0.0, 1.0);
+    glass.b = (glass.b + neck_focus * 0.07).clamp(0.0, 1.0);
 
     glass.a = (glass.a * cov).clamp(0.0, 1.0);
     glass
 }
 
-/// 10. 光学液玻 · 钛白镜圈（CNC 香槟钛圆润金属外环 + 凹陷 3D 光学白玻璃腔体 + 左端徕卡香槟钛红宝石镜筒！）
-pub fn eval_optical_glass(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 10. 光学液玻 · 钛白镜圈（CNC 香槟钛圆润金属外环 + 凹陷 3D 光学白玻璃腔体 + 左端徕卡红宝石/通知绿宝石镜筒！）
+pub fn eval_optical_glass(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let cx = (body.left + body.right) * 0.5;
     let cy = (body.top + body.bottom) * 0.5;
     let hx = (body.right - body.left) * 0.5;
@@ -208,16 +207,12 @@ pub fn eval_optical_glass(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
             let m = shade_metal(nl, x, y, Vec3::new(0.84, 0.80, 0.74), 0.20, true, true, 0.96);
             Color4::new(m.x, m.y, m.z, 1.0)
         } else {
-            shade_3d_gem_sphere(
-                x,
-                y,
-                lens_cx,
-                cy,
-                lens_r * 0.56,
+            let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
                 Vec3::new(0.95, 0.34, 0.38),
                 Vec3::new(0.68, 0.10, 0.16),
                 Vec3::new(0.24, 0.02, 0.05),
-            )
+            ));
+            shade_3d_gem_sphere(x, y, lens_cx, cy, lens_r * 0.56, ghi, gmid, gdeep)
         };
         g = Color4::new(lens_col.r, lens_col.g, lens_col.b, lens_col.a * lcov).over(g);
     }
@@ -226,8 +221,8 @@ pub fn eval_optical_glass(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
     g
 }
 
-/// 2. 液态水银 · 悬浮分体（三体真 3D 烟熏黑曜流体玻璃舱 + 冰蓝折射连桥 + 珊瑚红核球！）
-pub fn eval_liquid_split(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+/// 2. 液态水银 · 悬浮分体（三体真 3D 烟熏黑曜流体玻璃舱 + 冰蓝折射连桥 + 珊瑚红/通知变色核球！）
+pub fn eval_liquid_split(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let l = body.left;
     let r = body.right;
     let cy = (body.top + body.bottom) * 0.5;
@@ -302,16 +297,12 @@ pub fn eval_liquid_split(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
         glass.g = (glass.g + ring * 0.25).clamp(0.0, 1.0);
         glass.b = (glass.b + ring * 0.22).clamp(0.0, 1.0);
 
-        let gem = shade_3d_gem_sphere(
-            x,
-            y,
-            left_cx,
-            cy,
-            left_r * 0.34,
+        let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
             Vec3::new(1.0, 0.56, 0.46),
             Vec3::new(0.96, 0.26, 0.22),
             Vec3::new(0.54, 0.08, 0.08),
-        );
+        ));
+        let gem = shade_3d_gem_sphere(x, y, left_cx, cy, left_r * 0.34, ghi, gmid, gdeep);
         glass = gem.over(glass);
     }
     let _ = mid_cx;
@@ -319,7 +310,7 @@ pub fn eval_liquid_split(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
 }
 
 /// 15. 新月冰弧 · 悬浮玻璃（精准可控 3D 上扬微笑弯月冰透玻璃弯弓 + 底部悬浮水滴玻璃展开坠！）
-pub fn eval_crescent_glass(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
+pub fn eval_crescent_glass(x: f32, y: f32, body: D2D_RECT_F, mode: ShellVisualMode) -> Color4 {
     let cx = (body.left + body.right) * 0.5;
     let w = body.right - body.left;
     let h = body.bottom - body.top;
@@ -380,21 +371,17 @@ pub fn eval_crescent_glass(x: f32, y: f32, body: D2D_RECT_F) -> Color4 {
         0.74,
     );
 
-    // 左翼内嵌 3D 玻璃微球 + 珊瑚红核（严格对齐左翼中心曲线！）
+    // 左翼内嵌 3D 玻璃微球 + 珊瑚红/通知变色核
     if d1 < 0.0 {
         let lx = cx - half_w * 0.82;
         let u_l = (lx - cx) / half_w;
         let ly = mid_y_center - arch * u_l * u_l;
-        let gem = shade_3d_gem_sphere(
-            x,
-            y,
-            lx,
-            ly,
-            7.2,
+        let (ghi, gmid, gdeep) = mode.override_gem_colors().unwrap_or((
             Vec3::new(1.0, 0.58, 0.48),
             Vec3::new(0.96, 0.30, 0.22),
             Vec3::new(0.58, 0.12, 0.10),
-        );
+        ));
+        let gem = shade_3d_gem_sphere(x, y, lx, ly, 7.2, ghi, gmid, gdeep);
         glass = gem.over(glass);
     }
 

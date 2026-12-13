@@ -229,7 +229,7 @@ fn draw_flip_window(
     } else {
         D2D_RECT_F { left: rect.left + 2.0, top: rect.top + 1.0, right: rect.right - 2.0, bottom: rect.bottom - 1.0 }
     };
-    fonts.draw_utf16_tnum(ctx, &fonts.value_pill, text, text_r, Rgba::from_rgb(248, 250, 252, 0.98), AlignH::Center);
+    fonts.draw_utf16_tnum(ctx, &fonts.value_flip, text, text_r, Rgba::from_rgb(248, 250, 252, 0.98), AlignH::Center);
 
     unsafe {
         // 上半机械叶片极柔顶部受光镀膜反光（凸显上下双叶翻页立体材质）

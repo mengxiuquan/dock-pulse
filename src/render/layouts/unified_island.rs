@@ -5,11 +5,8 @@ use windows::Win32::Graphics::Direct2D::ID2D1DeviceContext;
 
 use super::{IslandHitZones, IslandRenderParams};
 use crate::core::stack_text::StackUtf16;
-use crate::notify::{IslandNotification, NotifyKind};
 use crate::render::primitives::audio_wave::draw_mini_wave;
-use crate::render::primitives::glass_surface::{
-    draw_chevron, draw_notify_badge, draw_pill_button, draw_v_divider,
-};
+use crate::render::primitives::glass_surface::{draw_chevron, draw_v_divider};
 use crate::render::primitives::luxury_surface::draw_rounded_bitmap;
 use crate::render::primitives::mecha_frost_ui::draw_mecha_frost_compact_strip;
 use crate::render::primitives::mini_gauges::{
@@ -254,54 +251,4 @@ fn draw_dual_net_metric(
     let up_color = palette.accent.lerp(palette.text_primary, 0.25);
     fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, up_buf.as_slice(), up_r, up_color, AlignH::Right);
     fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, dn_buf.as_slice(), dn_r, palette.text_primary, AlignH::Right);
-}
-
-/// 绘制通知弹落横幅（开启隐私模式后同步隐藏应用名与绿色来源徽标，真正强防窥）
-#[allow(clippy::too_many_arguments)]
-pub fn draw_notification_banner(
-    ctx: &ID2D1DeviceContext,
-    fonts: &FontKit,
-    body: D2D_RECT_F,
-    note: &IslandNotification,
-    privacy_mode: bool,
-    palette: &ThemePalette,
-    hits: &mut IslandHitZones,
-) {
-    let badge_col = if privacy_mode {
-        palette.text_muted
-    } else {
-        match note.kind {
-            NotifyKind::WeChat => palette.wechat_green,
-            NotifyKind::Qq | NotifyKind::System => palette.system_blue,
-        }
-    };
-    let mid_y = (body.top + body.bottom) * 0.5;
-    let badge = D2D_RECT_F {
-        left: body.left + 16.0,
-        top: mid_y - 17.0,
-        right: body.left + 50.0,
-        bottom: mid_y + 17.0,
-    };
-    draw_notify_badge(ctx, badge, badge_col);
-
-    let pill = D2D_RECT_F {
-        left: body.right - 66.0,
-        top: mid_y - 12.0,
-        right: body.right - 16.0,
-        bottom: mid_y + 12.0,
-    };
-    draw_pill_button(ctx, pill, 12.0, badge_col.with_alpha(0.20), Some(badge_col.with_alpha(0.42)));
-    fonts.draw_str(ctx, &fonts.meta_xs, "查看", pill, palette.text_primary, AlignH::Center);
-
-    let (title_text, body_text) = note.display_lines(privacy_mode);
-    let text_left = badge.right + 12.0;
-    let text_right = pill.left - 10.0;
-    let title_r = D2D_RECT_F { left: text_left, top: mid_y - 19.0, right: text_right, bottom: mid_y - 1.0 };
-    let body_r = D2D_RECT_F { left: text_left, top: mid_y + 1.0, right: text_right, bottom: mid_y + 19.0 };
-
-    fonts.draw_str(ctx, &fonts.title_zh, &title_text, title_r, palette.text_primary, AlignH::Left);
-    fonts.draw_str(ctx, &fonts.body_zh, &body_text, body_r, palette.text_secondary, AlignH::Left);
-
-    hits.notify_action_rect = Some(body);
-    hits.expand_toggle_rect = pill;
 }

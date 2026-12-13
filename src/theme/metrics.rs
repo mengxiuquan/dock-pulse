@@ -22,8 +22,10 @@ pub const PILL_MUSIC_W: f32 = 532.0;
 #[allow(dead_code)]
 pub const PILL_MUSIC_H: f32 = 54.0;
 
-/// 3. 微信 / QQ / 系统通知弹落横幅态本体尺寸
+/// 3. 微信 / QQ / 系统通知弹落横幅参考尺寸（实际按各皮肤黄金尺寸原生融合）
+#[allow(dead_code)]
 pub const PILL_NOTIFY_W: f32 = 428.0;
+#[allow(dead_code)]
 pub const PILL_NOTIFY_H: f32 = 60.0;
 
 /// 4. 点击展开一体化高奢控制台态本体尺寸（音乐声波 + 三联硬件趋势卡 + 网速/磁盘双 Tab）

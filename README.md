@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#系统要求与下载)
-[![Size](https://img.shields.io/badge/Portable%20EXE-~651%20KB-10B981.svg)](#性能与体积指标)
+[![Size](https://img.shields.io/badge/Portable%20EXE-~659%20KB-10B981.svg)](#性能与体积指标)
 [![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%203D%20SDF%20PBR%20%2B%20Direct2D-orange.svg)](#从源码构建与打包)
 
 纯原生 **Rust + Win32 + Direct3D 11 + 自研 3D SDF 物理光追材质引擎 + Direct2D 1.1 硬件 GPU 高斯阴影 (`CLSID_D2D1Shadow`) + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**。内置 **15 款 3D 物理拟物实体雕塑皮肤（真实摄影棚 HDRI 软箱反射 / GGX 各向异性拉丝金属 / Beer-Lambert 吹制玻璃菲涅耳折射 / 3D 球透镜折射 / 专属黄金纵横比）**，切皮肤毫秒级缓存位图，稳态 CPU 占用 **0.00% ~ 0.05%**，单个绿色便携 `.exe` 体积仅 **~651 KB**。
@@ -44,6 +44,12 @@
 | 15. 新月冰弧 · 悬浮玻璃 | 一体化展开控制台（三联趋势卡 + 磁盘 / 进程网速） |
 | :---: | :---: |
 | ![新月冰弧悬浮玻璃](docs/images/craft-crescent.png) | ![一体化展开控制台](docs/images/console-expanded.png) |
+
+### 原生皮肤融合通知实机效果（随当前皮肤材质与物理舱室自适应，绝不生硬卡壳）
+
+| 琥珀吹制玻璃 · 微信通知态（左珠变翡翠凝珠，右尾泡化查看键） | 机械翻页铝表 · 微信通知态（滚花表冠变祖母绿，四窗融为机械大屏） |
+| :---: | :---: |
+| ![琥珀吹制玻璃通知](docs/images/notify-amber.png) | ![机械翻页铝表通知](docs/images/notify-flip.png) |
 
 ---
 
@@ -146,7 +152,7 @@ crit_temp_c = 80.0        # 严重高温珊瑚红预警阈值（°C）
 
 | 指标 | 实测结果 | 实现保障 |
 | --- | --- | --- |
-| **单文件体积** | **~651 KB** | 包含完整 3D SDF 物理光追引擎 + 15 款雕塑皮肤 + 真木纹理，保持 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
+| **单文件体积** | **~659 KB** | 包含完整 3D SDF 物理光追引擎 + 15 款雕塑皮肤 + 全皮肤原生通知融合，保持 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
 | **稳态 CPU 占用** | **0.00% ~ 0.05%** | 渲染热路径零堆分配（栈上 UTF-16 格式化）；静默主题自动销毁动画计时器；锁屏/息屏自动挂起采集与渲染 |
 | **句柄稳定性** | **无递增泄漏** | 全链路 Win32 / COM RAII 自动管理，按需启停 ETW 与通知钩子 |
 | **DPI 适配** | **100% ~ 250% 锐利** | 编译期嵌入 `PerMonitorV2` 清单 + 全矢量 Direct2D 1.1 / DirectWrite 渲染 |

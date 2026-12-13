@@ -1,8 +1,12 @@
-// 物理级摄影棚 HDRI 环境照明、GGX 金属 BRDF、吹制玻璃菲涅耳折射、焦散光与拟物光学镜头着色器
+// 摄影棚级物理材质着色器 v2（彻底戒除塑料圆斑与脏灰拉丝！）
+// 核心法则：
+// 1. 金属 = 洁净高明度阳极氧化细砂微粒 + 锐利 CNC 钻石倒角切边高光（Apple 级质感）
+// 2. 玻璃 = 清晰深邃 TIR 折光双棱 + 刀锋弯曲灯箱高光丝带 + 清澈洁净玻璃腹（零浑浊肥皂泡）
+// 3. 宝石镜头 = 深邃通透内折射 + 底部聚焦亮月牙 + 纤细弯曲玻璃弧膜反光（零卡通大白圆点）
 
 use super::math3d::{brushed_metal_grain, matte_surface_grain, smoothstep, Vec3};
 
-/// 4 通道线性浮点 RGBA（最终经 sRGB / Premultiplied 写入 32 位 BGRA 位图）
+/// 4 通道线性浮点 RGBA
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Color4 {
     pub r: f32,
@@ -22,7 +26,6 @@ impl Color4 {
         Self { r: 0.0, g: 0.0, b: 0.0, a: 0.0 }
     }
 
-    /// 标准 Porter-Duff Source-Over 叠合（非预乘输入）
     #[inline]
     pub fn over(self, dst: Self) -> Self {
         let sa = self.a.clamp(0.0, 1.0);
@@ -40,7 +43,6 @@ impl Color4 {
         }
     }
 
-    /// 转为 Direct2D Premultiplied BGRA 字节
     #[inline]
     pub fn to_premul_bgra(self) -> [u8; 4] {
         let a = self.a.clamp(0.0, 1.0);
@@ -52,58 +54,97 @@ impl Color4 {
     }
 }
 
-/// 摄影棚主光源方向（左上 130°，俯角 42°，营造经典苹果/工业产品实拍光影）
+/// 通知状态驱动的左端 3D 光学宝石配色方案（用于常驻态与微信/系统/隐私通知态无缝物理变色）
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShellVisualMode {
+    /// 日常硬件遥测常驻态
+    Compact,
+    /// 微信消息通知态（宝石镜筒点亮通透祖母绿宝石光）
+    NotifyWeChat,
+    /// QQ / 系统通知态（宝石镜筒点亮深邃蓝宝石光）
+    NotifySystem,
+    /// 强隐私防窥通知态（宝石镜筒点亮温润冷银珍珠光）
+    NotifyPrivacy,
+}
+
+impl ShellVisualMode {
+    #[allow(dead_code)]
+    pub fn is_notify(self) -> bool {
+        self != Self::Compact
+    }
+
+    /// 若当前处于通知态，返回替代默认红宝石的 3D 光学宝石色组 (hi, mid, deep)
+    pub fn override_gem_colors(self) -> Option<(Vec3, Vec3, Vec3)> {
+        match self {
+            Self::Compact => None,
+            Self::NotifyWeChat => Some((
+                Vec3::new(0.42, 0.96, 0.62),
+                Vec3::new(0.06, 0.64, 0.34),
+                Vec3::new(0.02, 0.24, 0.12),
+            )),
+            Self::NotifySystem => Some((
+                Vec3::new(0.52, 0.80, 1.00),
+                Vec3::new(0.14, 0.44, 0.84),
+                Vec3::new(0.04, 0.16, 0.38),
+            )),
+            Self::NotifyPrivacy => Some((
+                Vec3::new(0.96, 0.97, 0.99),
+                Vec3::new(0.68, 0.72, 0.78),
+                Vec3::new(0.32, 0.35, 0.40),
+            )),
+        }
+    }
+}
+
 #[inline]
 pub fn key_light_dir() -> Vec3 {
-    Vec3::new(-0.56, -0.62, 0.55).norm()
+    Vec3::new(-0.48, -0.68, 0.55).norm()
 }
 
-/// 摄影棚背光轮廓补光方向（右下方微弱桌面反光 + 右上发丝轮廓灯）
 #[inline]
 pub fn rim_light_dir() -> Vec3 {
-    Vec3::new(0.42, 0.72, 0.55).norm()
+    Vec3::new(0.38, 0.74, 0.55).norm()
 }
 
-/// 模拟真实工业摄影棚 HDRI 环境反射贴图（左上巨型柔光灯箱 + 顶部细长灯管 + 柔和天光 + 暖色桌面反弹光）
+/// 洁净高明度苹果摄影棚 HDRI 环境贴图（明亮柔光天幕 + 克制细长暗吸收带 + 顶部锐利灯条 + 洁净暖白桌面反光）
 pub fn sample_studio_hdri(refl: Vec3, warm: bool) -> Vec3 {
     let r = refl.norm();
-    // 1. 柔和摄影棚天幕渐变（顶部略亮、中段深沉形成强烈金属对比度、底部微暖桌面反光！）
     let sky_t = (-r.y * 0.5 + 0.5).clamp(0.0, 1.0);
+    // 高明度洁净摄影棚棚顶（绝不发脏发灰！）
     let mut env = if warm {
-        Vec3::new(0.24, 0.20, 0.17).lerp(Vec3::new(0.76, 0.72, 0.66), sky_t)
+        Vec3::new(0.54, 0.50, 0.45).lerp(Vec3::new(0.95, 0.93, 0.89), sky_t)
     } else {
-        Vec3::new(0.22, 0.25, 0.30).lerp(Vec3::new(0.78, 0.82, 0.88), sky_t)
+        Vec3::new(0.50, 0.54, 0.60).lerp(Vec3::new(0.95, 0.97, 1.00), sky_t)
     };
 
-    // 2. 地平线深暗吸收带（真实金属之所以看起来像金属而非灰色塑料，全靠中段暗吸收带与亮灯箱的强烈反差！）
-    let horizon_dark = (-((r.y + 0.08) * 4.2).powi(2)).exp();
-    env = env.mul(1.0 - 0.55 * horizon_dark);
+    // 仅在极窄地平线有一道干净精致的摄影棚暗遮光板反射（形成高奢金属切边反差，绝不弄脏大平面！）
+    let dark_card = (-((r.y - 0.12) * 8.5).powi(2)).exp();
+    env = env.mul(1.0 - 0.34 * dark_card);
 
-    // 3. 左上巨型摄影棚柔光灯箱（Key Softbox）
-    let box_k = smoothstep(0.62, 0.96, r.dot(Vec3::new(-0.48, -0.68, 0.55).norm()));
-    let box_col = if warm { Vec3::new(1.55, 1.48, 1.36) } else { Vec3::new(1.52, 1.56, 1.62) };
-    env = env.add(box_col.mul(box_k));
+    // 顶部细长柔和条形主灯箱（产生丝滑连贯的高光反射带，而非圆斑）
+    let strip = smoothstep(0.45, 0.88, -r.y) * smoothstep(0.10, 0.75, r.z);
+    let strip_col = if warm { Vec3::new(0.52, 0.49, 0.44) } else { Vec3::new(0.50, 0.53, 0.58) };
+    env = env.add(strip_col.mul(strip));
 
-    // 4. 顶部条形反光灯条（在圆柱/玻璃曲面顶部拉出丝滑液态高光反光带！）
-    let strip = smoothstep(0.32, 0.78, -r.y) * smoothstep(0.25, 0.85, r.z);
-    env = env.add(Vec3::new(0.62, 0.60, 0.58).mul(strip));
+    // 左上辅灯微提亮
+    let key_box = smoothstep(0.76, 0.98, r.dot(Vec3::new(-0.42, -0.72, 0.55).norm()));
+    env = env.add(Vec3::splat(0.58 * key_box));
 
-    // 5. 底部暖白桌面漫反射反光（Bounce Light：让下沿弧面有浑圆立体反光！）
-    let bounce = smoothstep(0.28, 0.82, r.y) * smoothstep(0.10, 0.70, r.z);
-    let b_col = if warm { Vec3::new(0.58, 0.48, 0.38) } else { Vec3::new(0.46, 0.50, 0.56) };
+    // 柔和桌面反弹光
+    let bounce = smoothstep(0.35, 0.88, r.y) * smoothstep(0.12, 0.72, r.z);
+    let b_col = if warm { Vec3::new(0.32, 0.28, 0.24) } else { Vec3::new(0.28, 0.31, 0.36) };
     env = env.add(b_col.mul(bounce));
 
     env
 }
 
-/// Schlick 物理菲涅耳反射系数
 #[inline]
 pub fn fresnel_schlick(cos_theta: f32, f0: f32) -> f32 {
     let x = (1.0 - cos_theta.clamp(0.0, 1.0)).clamp(0.0, 1.0);
     f0 + (1.0 - f0) * (x * x * x * x * x)
 }
 
-/// 真实 CNC 拉丝/喷砂金属物理着色器（铝 / 钛 / 黄金 / 黄铜 / 黑钛通用）
+/// 洁净高奢 CNC 阳极氧化铝 / 黑钛 / 鎏金金属着色器（极其克制细腻的微砂与拉丝，突出锐利 CNC 倒角反光！）
 pub fn shade_metal(
     n_in: Vec3,
     x: f32,
@@ -114,15 +155,13 @@ pub fn shade_metal(
     warm_env: bool,
     ao: f32,
 ) -> Vec3 {
-    let grain = if brushed { brushed_metal_grain(x, y) } else { matte_surface_grain(x, y) };
-    // 微肌理扰动表面法线（这才是物理拉丝/喷砂质感的关键！）
-    let perturb = if brushed { 0.055 } else { 0.035 };
-    let n = Vec3::new(
-        n_in.x + if brushed { grain * 0.012 } else { grain * perturb },
-        n_in.y + grain * perturb,
-        n_in.z,
-    )
-    .norm();
+    // 极大克制微肌理幅度（仅做真实触感提示，彻底杜绝脏灰铁皮纹！）
+    let grain = if brushed {
+        brushed_metal_grain(x * 1.3, y * 1.6) * 0.28
+    } else {
+        matte_surface_grain(x * 1.4, y * 1.4) * 0.22
+    };
+    let n = Vec3::new(n_in.x + grain * 0.015, n_in.y + grain * 0.032, n_in.z).norm();
 
     let v = Vec3::new(0.0, 0.0, 1.0);
     let l = key_light_dir();
@@ -131,28 +170,27 @@ pub fn shade_metal(
     let ndv = n.dot(v).max(0.001);
     let ndh = n.dot(h).max(0.0);
 
-    // HDRI 镜面环境反射（粗糙度越高越柔和）
     let refl = Vec3::reflect(v.mul(-1.0), n);
     let env = sample_studio_hdri(refl, warm_env);
-    let diffuse_env = Vec3::splat(0.46 + 0.42 * ndl);
-    let blended_env = env.lerp(diffuse_env, (roughness * 0.72).clamp(0.0, 0.85));
+    // 阳极氧化金属具有柔和宽广的漫射光泽 + 边缘锐利钻石切边镜面高光！
+    let diffuse_term = Vec3::splat(0.62 + 0.34 * ndl);
+    let env_mix = env.lerp(diffuse_term, (roughness * 0.78).clamp(0.12, 0.86));
 
-    // GGX 近似主光源高光
-    let spec_pow = (2.0 / (roughness * roughness + 0.02)).clamp(8.0, 180.0);
-    let spec = ndh.powf(spec_pow) * (0.45 + 0.55 * (1.0 - roughness));
+    // CNC 切边斜坡（ndv 偏小处）自然泛起一抹锋利冷白钻石倒角反光
+    let bevel_mask = smoothstep(0.12, 0.65, 1.0 - ndv);
+    let spec_pow = (2.2 / (roughness * roughness + 0.018)).clamp(14.0, 160.0);
+    let spec = ndh.powf(spec_pow) * (0.28 + 0.55 * bevel_mask);
 
-    // 右下微弱桌面轮廓补光
     let rim_ndl = n.dot(rim_light_dir()).max(0.0);
-    let rim_col = base_rgb.mul(0.22 * rim_ndl);
+    let rim_col = base_rgb.mul(0.14 * rim_ndl);
 
-    let fres = fresnel_schlick(ndv, 0.72);
-    let metal_body = base_rgb.mul_v(blended_env).mul(0.88 + 0.12 * grain * 0.35);
-    let spec_col = base_rgb.lerp(Vec3::splat(1.0), 0.55).mul(spec * (0.75 + 0.35 * fres));
+    let metal_body = base_rgb.mul_v(env_mix).mul(1.0 + grain * 0.035);
+    let spec_col = base_rgb.lerp(Vec3::splat(1.0), 0.72).mul(spec);
 
     metal_body.add(spec_col).add(rim_col).mul(ao).clamp01()
 }
 
-/// 真实哑光陶瓷 / 骨瓷 / 意大利洞石物理着色器（带清漆薄釉高光与柔和次表面感）
+/// 真实哑光陶瓷 / 骨瓷 / 洞石着色器（高明度洁净温润，带柔和薄釉边缘高光）
 pub fn shade_ceramic(
     n_in: Vec3,
     x: f32,
@@ -162,31 +200,34 @@ pub fn shade_ceramic(
     warm_env: bool,
     ao: f32,
 ) -> Vec3 {
-    let grain = matte_surface_grain(x, y);
-    let n = Vec3::new(n_in.x + grain * 0.020, n_in.y + grain * 0.020, n_in.z).norm();
+    let grain = matte_surface_grain(x * 1.4, y * 1.4) * 0.30;
+    let n = Vec3::new(n_in.x + grain * 0.012, n_in.y + grain * 0.012, n_in.z).norm();
     let v = Vec3::new(0.0, 0.0, 1.0);
     let l = key_light_dir();
     let h = l.add(v).norm();
 
-    // 柔和包裹漫反射（Wrap Diffuse 模拟陶瓷/大理石温润次表面散射）
-    let ndl_wrap = ((n.dot(l) + 0.38) / 1.38).clamp(0.0, 1.0);
+    let ndl_wrap = ((n.dot(l) + 0.48) / 1.48).clamp(0.0, 1.0);
     let ndv = n.dot(v).max(0.001);
     let ndh = n.dot(h).max(0.0);
-    let fres = fresnel_schlick(ndv, 0.045);
+    let fres = fresnel_schlick(ndv, 0.04);
 
     let refl = Vec3::reflect(v.mul(-1.0), n);
     let env = sample_studio_hdri(refl, warm_env);
-    let spec = ndh.powf(48.0) * 0.42 * coat_strength;
+    let spec = ndh.powf(72.0) * 0.28 * coat_strength;
 
-    let diff = albedo.mul(0.62 + 0.44 * ndl_wrap + grain * 0.018);
-    let clearcoat = env.mul(fres * 0.48 * coat_strength).add(Vec3::splat(spec));
+    let diff = albedo.mul(0.70 + 0.34 * ndl_wrap + grain * 0.014);
+    let clearcoat = env.mul(fres * 0.36 * coat_strength).add(Vec3::splat(spec));
     diff.add(clearcoat).mul(ao).clamp01()
 }
 
-/// 真实 3D 吹制玻璃 / 光学厚水晶物理着色器（菲涅耳暗厚折光边 + 内壁焦糖/冰晶吸收 + 液态弯曲柔光带！）
+/// 摄影级真实光学玻璃 / 吹制水晶着色器 v2（彻底消灭浑浊肥皂泡与大白圆斑！）
+/// 物理特征：
+/// - 腹中极度洁净清透微柔光（不发脏、不乳白糊脸）
+/// - 外壁 6px 呈现真实全内反射 TIR 深焦糖/冷钢暗棱 + 紧贴内侧的刀锋冷白双折射亮丝！
+/// - 曲面顶部呈现细长连贯的摄影棚长条柔光反光弧（Curved Window Strip Reflection），绝非圆球白点！
 pub fn shade_blown_glass(
     n: Vec3,
-    thickness_01: f32,
+    _thickness_01: f32,
     tint_body: Vec3,
     tint_rim_absorb: Vec3,
     warm_env: bool,
@@ -197,44 +238,40 @@ pub fn shade_blown_glass(
     let edge = (1.0 - ndv).clamp(0.0, 1.0);
     let fres = fresnel_schlick(ndv, 0.06);
 
+    // 1. 清澈洁净玻璃腹体 -> 近边渐浓折射色 -> 最外缘锐利全内反射深暗折光棱（TIR Dark Edge）
+    let rim_absorb = smoothstep(0.24, 0.80, edge);
+    let tir_dark = smoothstep(0.68, 0.94, edge);
+    let mut col = tint_body.lerp(tint_rim_absorb, rim_absorb * 0.72);
+    col = col.mul(1.0 - 0.56 * tir_dark);
+
+    // 2. 紧贴暗棱内侧的「刀锋级双折射高光亮丝」（真实吹制厚玻璃内壁的镜面全反射线！）
+    let razor_inner_ring = smoothstep(0.46, 0.64, edge) * (1.0 - smoothstep(0.68, 0.84, edge));
+    let upper_lit = smoothstep(-0.35, 0.75, -n.y * 0.82 - n.x * 0.35 + 0.25);
+    let lower_bounce = smoothstep(0.15, 0.88, n.y * 0.85 + 0.15);
+
+    // 3. 顶部纤长弯曲液态镜面灯带（依靠 n.y 在 -0.68 ~ -0.34 区间沿曲面拉出丝带，绝不是圆形白坨！）
+    let top_ribbon = (-(((n.y + 0.52) / 0.14).powi(2))).exp() * smoothstep(0.28, 0.86, n.z);
+    // 底部极细温暖桌面回光弧丝
+    let bot_ribbon = (-(((n.y - 0.64) / 0.12).powi(2))).exp() * smoothstep(0.20, 0.78, n.z);
+
     let refl = Vec3::reflect(v.mul(-1.0), n);
     let env = sample_studio_hdri(refl, warm_env);
-
-    // 1. 玻璃体 Beer-Lambert 光学吸收：中间清澈淡雅，边缘光线掠射穿行厚玻璃呈现深邃焦糖/冷银折光色！
-    let rim_band = smoothstep(0.30, 0.88, edge);
-    let deep_rim = smoothstep(0.68, 0.96, edge);
-    let mut col = tint_body.lerp(tint_rim_absorb, rim_band * 0.82);
-
-    // 2. 玻璃边缘全内反射暗棱（吹制琥珀玻璃最外缘那圈极其逼真的深焦糖暗折射！）
-    col = col.mul(1.0 - 0.52 * deep_rim);
-
-    // 3. 顶部与曲面弯曲液态镜面高光带（来自 HDRI 柔光灯箱经真实弯曲 3D 法线反射！）
-    let l = key_light_dir();
-    let h = l.add(v).norm();
-    let sharp_spec = n.dot(h).max(0.0).powf(56.0);
-    let broad_spec = n.dot(h).max(0.0).powf(11.0);
-
-    // 紧贴暗棱内侧的璀璨折射亮环（双折射白环，物理真实而非生硬画圈）
-    let inner_caustic_rim = smoothstep(0.46, 0.72, edge) * (1.0 - smoothstep(0.76, 0.94, edge));
-    let rim_glow_dir = smoothstep(-0.2, 0.85, -n.y * 0.75 - n.x * 0.45 + 0.35);
+    let warm_white = if warm_env { Vec3::new(1.0, 0.985, 0.955) } else { Vec3::new(0.98, 0.99, 1.0) };
 
     col = col
-        .add(env.mul(0.28 + 0.56 * fres))
-        .add(Vec3::splat(sharp_spec * 0.95 + broad_spec * 0.24))
-        .add(Vec3::new(1.0, 0.98, 0.94).mul(inner_caustic_rim * (0.34 + 0.58 * rim_glow_dir)));
+        .lerp(env, (0.14 + 0.42 * fres).clamp(0.0, 0.65))
+        .add(warm_white.mul(razor_inner_ring * (0.28 + 0.66 * upper_lit + 0.26 * lower_bounce)))
+        .add(warm_white.mul(top_ribbon * 0.52))
+        .add(warm_white.mul(bot_ribbon * 0.22));
 
-    // 中间适度通透、边缘与高光处高不透明（完美还原厚光学玻璃的真实物理透明度分布！）
-    let alpha = (base_opacity
-        + rim_band * 0.24
-        + fres * 0.28
-        + sharp_spec * 0.45
-        + thickness_01 * 0.06)
+    // 中腹克制高雅、边缘与折射亮棱厚实清晰
+    let alpha = (base_opacity + rim_absorb * 0.18 + tir_dark * 0.22 + razor_inner_ring * 0.22 + top_ribbon * 0.18)
         .clamp(0.0, 0.98);
 
     Color4::new(col.x.clamp(0.0, 1.0), col.y.clamp(0.0, 1.0), col.z.clamp(0.0, 1.0), alpha)
 }
 
-/// 真实 3D 光学宝石球透镜（用于左端红宝石镜头 / 炽橙红光学穹顶钮 / 悬浮珊瑚凝珠）
+/// 珠宝级 3D 光学宝石球透镜 v2（彻底废除廉价卡通大白圆点！改用深邃宝石折射 + 底部通透亮月牙 + 极纤细弯曲镜膜弧光！）
 pub fn shade_3d_gem_sphere(
     px: f32,
     py: f32,
@@ -255,22 +292,24 @@ pub fn shade_3d_gem_sphere(
     }
     let z = (1.0 - r2.min(0.999)).sqrt();
     let n = Vec3::new(dx, dy, z).norm();
-    let v = Vec3::new(0.0, 0.0, 1.0);
-    let l = key_light_dir();
-    let h = l.add(v).norm();
 
-    // 真实宝石折射：顶部受光面深沉清澈，背光底部因光线穿透球透镜汇聚形成璀璨亮红/亮橙焦散月牙！！
-    let ndl = n.dot(l);
-    let internal_caustic = smoothstep(0.15, 0.85, -ndl * 0.65 + dy * 0.55 + 0.12) * (1.0 - smoothstep(0.86, 1.0, dist));
-    let edge_dark = smoothstep(0.62, 0.98, dist);
+    // 1. 深邃清透宝石本体：边缘自然吸光变深，底部 5~7 点钟方向汇聚柔和内部透射亮月牙（真实凸透镜折射物理！）
+    let edge_abs = smoothstep(0.55, 0.98, dist);
+    let bottom_caustic = smoothstep(0.18, 0.82, dy * 0.78 + dx * 0.25 + 0.10) * (1.0 - smoothstep(0.76, 0.96, dist));
+    let mut col = mid_col.lerp(deep_col, edge_abs * 0.88);
+    col = col.lerp(hi_col, bottom_caustic * 0.72);
 
-    let mut col = mid_col.lerp(deep_col, edge_dark * 0.85);
-    col = col.lerp(hi_col, internal_caustic * 0.85);
+    // 2. 顶部极纤细弯曲玻璃镜膜反光月牙（克制、高贵、绝不糊成惨白大圆斑！）
+    let arc_band = (-(((dist - 0.64) / 0.11).powi(2))).exp();
+    let top_left_dir = smoothstep(0.42, 0.92, -dx * 0.58 - dy * 0.82);
+    let crisp_arc = arc_band * top_left_dir * 0.78;
 
-    // 顶部光学镜头弧面高光 + 极微弱次级冷白镀膜反光点
-    let spec1 = n.dot(h).max(0.0).powf(64.0) * 1.15;
-    let spec2 = smoothstep(0.82, 0.96, n.dot(Vec3::new(-0.32, -0.58, 0.75).norm())) * 0.65;
-    col = col.add(Vec3::new(1.0, 0.97, 0.96).mul(spec1 + spec2));
+    // 极微小针尖镜面镀膜反光（面积仅占球面 2%，模拟真实徕卡光学镀膜！）
+    let pin_spec = smoothstep(0.955, 0.995, n.dot(Vec3::new(-0.34, -0.44, 0.83).norm())) * 0.88;
+
+    // 边缘极细深黑镜筒贴合暗影
+    let barrel_ao = 1.0 - 0.42 * smoothstep(0.84, 1.0, dist);
+    col = col.mul(barrel_ao).add(Vec3::new(1.0, 0.97, 0.96).mul(crisp_arc + pin_spec));
 
     Color4::new(col.x.clamp(0.0, 1.0), col.y.clamp(0.0, 1.0), col.z.clamp(0.0, 1.0), cov)
 }
