@@ -77,10 +77,43 @@ pub struct ThemePalette {
 impl ThemePalette {
     pub fn for_preset(preset: ThemePreset) -> Self {
         match preset {
+            ThemePreset::EuropeanWalnut => Self::european_walnut(),
             ThemePreset::DropletBlue => Self::droplet_blue(),
             ThemePreset::ObsidianPro => Self::obsidian_pro(),
             ThemePreset::EditorialAlabaster => Self::editorial_alabaster(),
             ThemePreset::CoutureNoir => Self::couture_noir(),
+        }
+    }
+
+    /// 欧式典藏胡桃木 × 复古黄铜（默认）：劳斯莱斯实木仪表台 × 瑞士机械表盘色阶，零电子塑料感
+    pub const fn european_walnut() -> Self {
+        Self {
+            bg_top: Rgba::from_rgb(46, 30, 20, 0.96),
+            bg_bottom: Rgba::from_rgb(24, 15, 10, 0.98),
+            border_top: Rgba::from_rgb(234, 198, 134, 0.74),    // 受光面拉丝复古黄铜
+            border_bottom: Rgba::from_rgb(108, 78, 36, 0.56),   // 背光面沉稳古铜
+            top_sheen: Rgba::from_rgb(255, 240, 214, 0.16),     // 法国虫胶清漆温润反光
+            shadow_color: Rgba::from_rgb(12, 6, 2, 1.0),
+            shadow_strength: 0.44,
+
+            subcard_bg: Rgba::from_rgb(16, 10, 6, 0.48),        // 实木凹槽表盘底
+            subcard_border: Rgba::from_rgb(214, 174, 104, 0.24),
+            pill_active_bg: Rgba::from_rgb(214, 174, 104, 0.22),
+            divider: Rgba::from_rgb(216, 176, 108, 0.20),
+            track_bg: Rgba::from_rgb(245, 228, 198, 0.12),
+
+            text_primary: Rgba::from_rgb(246, 236, 218, 0.98),  // 暖象牙羊皮纸白
+            text_secondary: Rgba::from_rgb(206, 184, 150, 0.92),
+            text_muted: Rgba::from_rgb(154, 130, 98, 0.90),
+
+            accent: Rgba::from_rgb(217, 176, 106, 1.0),         // 锻造复古黄铜金
+            accent_soft: Rgba::from_rgb(217, 176, 106, 0.20),
+            wave_primary: Rgba::from_rgb(224, 182, 110, 0.96),
+            wave_secondary: Rgba::from_rgb(244, 232, 210, 0.86),
+            warn: Rgba::from_rgb(228, 156, 58, 1.0),
+            crit: Rgba::from_rgb(216, 82, 68, 1.0),             // 深红玛瑙警戒色
+            wechat_green: Rgba::from_rgb(34, 178, 102, 1.0),    // 沉稳祖母绿（融入木质调性）
+            system_blue: Rgba::from_rgb(106, 166, 218, 1.0),
         }
     }
 

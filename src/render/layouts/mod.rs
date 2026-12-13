@@ -15,6 +15,7 @@ use crate::render::primitives::droplet_fx::{
     draw_blue_marquee_border, draw_droplet_surface_fx, WaterRipple,
 };
 use crate::render::primitives::luxury_surface::draw_luxury_island_shell;
+use crate::render::primitives::walnut_craft::draw_walnut_shell;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::FontKit;
 use crate::sensors::proc_net::ProcessNetSnapshot;
@@ -62,6 +63,7 @@ pub struct IslandRenderParams<'a> {
     pub metrics: &'a MetricsSnapshot,
     pub audio: &'a AudioSnapshot,
     pub album_cover: Option<&'a ID2D1Bitmap>,
+    pub walnut_wood: Option<&'a ID2D1Bitmap>,
     pub album_accent: Option<Rgba>,
     pub notification: Option<&'a IslandNotification>,
     pub proc_net: &'a ProcessNetSnapshot,
@@ -78,7 +80,15 @@ pub fn draw_unified_island(
     let body = body_rect_in_canvas(p.canvas_w, p.canvas_h);
     let body_h = body.bottom - body.top;
     let is_droplet = p.preset.has_droplet_marquee();
-    let radius = if is_droplet && body_h > 46.0 { 24.0 } else { island_corner_radius(body_h) };
+    let is_walnut = p.preset.is_european_walnut();
+    let radius = if is_walnut {
+        // 欧式胡桃木采用更典雅的家具倒角弧度（极薄态柔和胶囊，展开态 18 DIP 沉稳经典圆角）
+        if body_h <= 46.0 { body_h * 0.46 } else { 18.0 }
+    } else if is_droplet && body_h > 46.0 {
+        24.0
+    } else {
+        island_corner_radius(body_h)
+    };
 
     // 根据当前状态决定左侧柔和氛围光渗透色（通知语义色 > 专辑封面主色）
     let ambient = if let Some(note) = p.notification {
@@ -86,17 +96,23 @@ pub fn draw_unified_island(
             NotifyKind::WeChat => p.palette.wechat_green,
             NotifyKind::Qq | NotifyKind::System => p.palette.system_blue,
         })
+    } else if is_walnut {
+        // 欧式胡桃木保持温润实木本色，仅播放音乐时极轻微透出暖晕，绝不污染实木高级感
+        None
     } else if !is_droplet && (p.audio.is_audible || p.audio.title_len > 0 || p.album_cover.is_some()) {
         p.album_accent.or(Some(p.palette.accent))
     } else if is_droplet && (p.audio.is_audible || p.album_cover.is_some()) {
-        // 纯黑水滴底保持绝对纯黑通透，仅允许极微弱冰蓝/专辑光点缀
         p.album_accent.map(|c| c.with_alpha(0.55))
     } else {
         None
     };
 
-    // 1. 高奢多层软投影 + 垂直光学渐变玻璃/纯黑水滴外壳
-    draw_luxury_island_shell(ctx, body, radius, p.palette, ambient);
+    // 1. 依据主题流派绘制外壳（欧式实木胡桃木 + 双金丝黄铜嵌边 / 高奢玻璃 / 纯黑液态水滴）
+    if is_walnut {
+        draw_walnut_shell(ctx, body, radius, p.walnut_wood, p.palette, ambient);
+    } else {
+        draw_luxury_island_shell(ctx, body, radius, p.palette, ambient);
+    }
 
     // 2. 用本体矩形做安全裁剪，绘制水滴液态曲面高光、动态水波涟漪与内部界面
     let mut hits = IslandHitZones { body_rect: body, ..Default::default() };
@@ -110,7 +126,6 @@ pub fn draw_unified_island(
         unified_island::draw_notification_banner(
             ctx,
             fonts,
-            strokes,
             body,
             note,
             p.notify_privacy_mode,

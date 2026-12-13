@@ -7,3 +7,4 @@ pub mod glass_surface;
 pub mod luxury_surface;
 pub mod progress_bar;
 pub mod trend_curve;
+pub mod walnut_craft;

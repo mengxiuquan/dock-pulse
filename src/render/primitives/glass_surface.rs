@@ -153,42 +153,6 @@ pub fn draw_notify_badge(ctx: &ID2D1DeviceContext, rect: D2D_RECT_F, bg: Rgba) {
     }
 }
 
-/// 精雕极简隐私锁矢量图标（locked=true 闭合锁梁，locked=false 轻张开锁梁，零 Emoji）
-pub fn draw_privacy_lock_glyph(
-    ctx: &ID2D1DeviceContext,
-    strokes: &SharedStrokes,
-    cx: f32,
-    cy: f32,
-    locked: bool,
-    color: Rgba,
-) {
-    let Some(brush) = solid_brush(ctx, color) else {
-        return;
-    };
-    let body = D2D_RECT_F {
-        left: cx - 4.2,
-        top: cy - 0.5,
-        right: cx + 4.2,
-        bottom: cy + 5.2,
-    };
-    let rr = D2D1_ROUNDED_RECT { rect: body, radiusX: 1.6, radiusY: 1.6 };
-    unsafe {
-        if locked {
-            ctx.FillRoundedRectangle(&rr, &brush);
-            // 闭合锁梁（U 形拱门）
-            ctx.DrawLine(D2D_POINT_2F { x: cx - 2.6, y: cy - 0.5 }, D2D_POINT_2F { x: cx - 2.6, y: cy - 3.6 }, &brush, 1.35, &strokes.round);
-            ctx.DrawLine(D2D_POINT_2F { x: cx + 2.6, y: cy - 0.5 }, D2D_POINT_2F { x: cx + 2.6, y: cy - 3.6 }, &brush, 1.35, &strokes.round);
-            ctx.DrawLine(D2D_POINT_2F { x: cx - 2.6, y: cy - 3.6 }, D2D_POINT_2F { x: cx + 2.6, y: cy - 3.6 }, &brush, 1.35, &strokes.round);
-        } else {
-            ctx.DrawRoundedRectangle(&rr, &brush, 1.2, None);
-            // 解锁态右移轻启锁梁
-            ctx.DrawLine(D2D_POINT_2F { x: cx - 2.4, y: cy - 0.5 }, D2D_POINT_2F { x: cx - 2.4, y: cy - 4.0 }, &brush, 1.25, &strokes.round);
-            ctx.DrawLine(D2D_POINT_2F { x: cx - 2.4, y: cy - 4.0 }, D2D_POINT_2F { x: cx + 2.4, y: cy - 4.0 }, &brush, 1.25, &strokes.round);
-            ctx.DrawLine(D2D_POINT_2F { x: cx + 2.4, y: cy - 4.0 }, D2D_POINT_2F { x: cx + 2.4, y: cy - 2.4 }, &brush, 1.25, &strokes.round);
-        }
-    }
-}
-
 /// 迷你圆角交互按钮底板
 pub fn draw_pill_button(
     ctx: &ID2D1DeviceContext,

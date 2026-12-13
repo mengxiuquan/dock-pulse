@@ -40,6 +40,7 @@ impl AppState {
                 self.push_notification(demo);
             }
             TrayCommand::TogglePrivacyMode => self.toggle_privacy_mode(),
+            TrayCommand::ThemeWalnut => self.set_theme(ThemePreset::EuropeanWalnut),
             TrayCommand::ThemeDroplet => self.set_theme(ThemePreset::DropletBlue),
             TrayCommand::ThemeObsidian => self.set_theme(ThemePreset::ObsidianPro),
             TrayCommand::ThemeAlabaster => self.set_theme(ThemePreset::EditorialAlabaster),

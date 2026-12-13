@@ -19,6 +19,7 @@ use crate::notify::IslandNotification;
 use crate::render::device::GraphicsShared;
 use crate::render::layouts::{IslandHitZones, IslandTab};
 use crate::render::primitives::droplet_fx::WaterRipple;
+use crate::render::primitives::walnut_craft::decode_walnut_bitmap;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::FontKit;
 use crate::sensors::proc_net::ProcessNetMonitor;
@@ -43,6 +44,7 @@ pub struct AppState {
     /// 唯一一体化高奢灵动岛窗体
     pub island_win: FloatingWindow,
     pub album_cover: Option<ID2D1Bitmap>,
+    pub walnut_wood: Option<ID2D1Bitmap>,
     pub album_accent: Option<Rgba>,
 
     /// 托盘、全局热键、ShellHook 任务栏闪烁钩子与电源锁屏休眠守护
@@ -102,6 +104,8 @@ impl AppState {
             true,
         )?;
 
+        let walnut_wood = decode_walnut_bitmap(island_win.surface.d2d_context());
+
         let tray = TrayHost::new(island_win.hwnd, WM_APP_TRAY);
         let hotkeys = HotkeyGuard::register(island_win.hwnd);
         let shell_hook = ShellHookGuard::install(island_win.hwnd);
@@ -122,6 +126,7 @@ impl AppState {
             strokes,
             island_win,
             album_cover: None,
+            walnut_wood,
             album_accent: None,
             tray,
             _hotkeys: hotkeys,

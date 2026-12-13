@@ -158,6 +158,7 @@ impl AppState {
         let pal = ThemePalette::for_preset(self.cfg.theme);
         let mut next_hits = self.hits;
         let cover_ref = self.album_cover.as_ref();
+        let wood_ref = self.walnut_wood.as_ref();
         let note_ref = self.active_notification.as_ref();
         let proc_snap = self.proc_net.snapshot();
 
@@ -177,6 +178,7 @@ impl AppState {
                 metrics: &self.latest_metrics,
                 audio: &self.latest_audio,
                 album_cover: cover_ref,
+                walnut_wood: wood_ref,
                 album_accent: self.album_accent,
                 notification: note_ref,
                 proc_net: proc_snap,
@@ -200,6 +202,9 @@ impl AppState {
         if self.shared.recreate_device().is_ok() {
             let _ = self.island_win.recreate_surface(&self.shared);
             self.album_cover = None;
+            self.walnut_wood = crate::render::primitives::walnut_craft::decode_walnut_bitmap(
+                self.island_win.surface.d2d_context(),
+            );
             self.render_island();
         }
     }

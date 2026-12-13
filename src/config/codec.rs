@@ -62,7 +62,7 @@ pub fn serialize_toml(cfg: &AppConfig) -> String {
         center_x = {}\n\
         top_y = {}\n\
         auto_center_top = {}\n\
-        theme = \"{}\"            # droplet_blue | obsidian_pro | editorial_alabaster | couture_noir\n\
+        theme = \"{}\"            # european_walnut | droplet_blue | obsidian_pro | editorial_alabaster | couture_noir\n\
         backdrop = \"{}\"         # solid_alpha | acrylic\n\
         click_through = {}\n\
         edge_snap = {}\n\
@@ -163,7 +163,7 @@ mod tests {
         let bad = "center_x = not_a_number\ntheme = \"unknown\"\ninterval_ms = 50\n";
         let parsed = parse_toml(bad);
         assert_eq!(parsed.center_x, -1);
-        assert_eq!(parsed.theme, ThemePreset::DropletBlue);
+        assert_eq!(parsed.theme, ThemePreset::EuropeanWalnut);
         assert_eq!(parsed.interval_ms, 500);
     }
 }

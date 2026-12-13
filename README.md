@@ -4,31 +4,31 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#系统要求与下载)
-[![Size](https://img.shields.io/badge/Portable%20EXE-~480%20KB-10B981.svg)](#性能与体积指标)
+[![Size](https://img.shields.io/badge/Portable%20EXE-~528%20KB-10B981.svg)](#性能与体积指标)
 [![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20Direct2D%201.1-orange.svg)](#从源码构建与打包)
 
-纯原生 **Rust + Win32 + Direct3D 11 + Direct2D 1.1 / DirectWrite + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**，单个绿色便携 `.exe` 体积仅 **~480 KB**，稳态 CPU 占用 **< 0.1%**。
+纯原生 **Rust + Win32 + Direct3D 11 + Direct2D 1.1 / DirectWrite + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**，内嵌真实欧式胡桃木微距实木纹理后单个绿色便携 `.exe` 体积仍仅 **~528 KB**，稳态 CPU 占用 **< 0.1%**。
 
 ---
 
 ## 实机效果预览
 
-| 黑曜水滴 · 冰蓝跑马灯（默认极薄常驻态） | 微信 / 系统通知弹落（明文预览 + 水波涟漪） |
+| 欧式典藏胡桃木 × 复古黄铜（默认 · 上行+下行双路带宽） | 欧式胡桃木 · 微信 / 系统通知弹落横幅 |
 | :---: | :---: |
-| ![黑曜水滴极薄常驻态](docs/images/pill-droplet.png) | ![通知明文弹落态](docs/images/notify-visible.png) |
+| ![欧式胡桃木双路带宽常驻条](docs/images/pill-walnut.png) | ![欧式胡桃木通知弹落态](docs/images/notify-walnut.png) |
 
-| 通知隐私防窥模式（一键隐藏发件人与内容） | 一体化展开控制台（三联趋势卡 + 磁盘 / 进程网速） |
+| 黑曜水滴 · 冰蓝跑马灯主题 | 一体化展开控制台（三联趋势卡 + 磁盘 / 进程网速） |
 | :---: | :---: |
-| ![通知隐私防窥模式](docs/images/notify-privacy.png) | ![一体化展开控制台](docs/images/console-expanded.png) |
+| ![黑曜水滴冰蓝跑马灯](docs/images/pill-droplet.png) | ![一体化展开控制台](docs/images/console-expanded.png) |
 
 ---
 
 ## 核心特性
 
 - **极薄常驻、绝不打扰日常工作**：默认以 `36~38 DIP` 极薄液态水滴胶囊悬浮于屏幕顶边标题栏空白槽，不遮挡代码、浏览器标签或桌面图标；支持任意拖拽、`12px` 屏幕边缘磁吸与全局鼠标穿透。
-- **纯黑液态水滴 × 冰蓝环绕跑马灯**：默认主题采用纯黑液态水滴表面、顶部曲面镜面高光、双对称连续路径冰蓝流光跑马灯及交互/通知动态水波涟漪；内置 **4 套视觉风格主题**（黑曜水滴冰蓝跑马灯 / 曜石高奢黑瓷静态省电 / 暖米澎湃瓷釉 / 暗夜酒红高定）一键切换。
-- **实时硬件监控（OpenType `tnum + lnum` 等宽防抖数字）**：
-  - 始终一眼掌握 `CPU · GPU · SSD · NET` 实时状态，温度按阈值平滑变色（冷白 → 暖琥珀 → 预警红）。
+- **欧式典藏胡桃木 × 复古黄铜工艺（默认）**：内嵌微距欧式深胡桃木天然瘤纹 + 法国手擦清漆压暗层 + 双层拉丝复古黄铜嵌线 + 红宝石表冠脉搏点 + 展开态古典衬线仪表大数字；同时内置 **5 套视觉主题**（欧式胡桃木复古黄铜 / 黑曜水滴冰蓝跑马灯 / 曜石黑瓷 / 暖米澎湃瓷釉 / 暗夜酒红高定）一键切换。
+- **双向实时带宽与全维度硬件监控（OpenType `tnum + lnum` 等宽防抖数字）**：
+  - 常驻条始终一眼掌握 `CPU · GPU · SSD` 以及 **上下双行实时并发 `↑上行 / ↓下行` 带宽**，温度按阈值平滑变色（冷白 → 暖琥珀 → 预警红）。
   - 单击展开一体化控制台，查看 `CPU / GPU / RAM` 轻盈大读数、30 秒历史趋势曲线、**进程网速排行** 与 **物理磁盘 / 外接 USB 硬盘盒读写明细**。
 - **音乐封套氛围融合 & 桌面动态声波**：自动通过 Windows 原生 SMTC 读取网易云、QQ 音乐、汽水音乐、Spotify 等正在播放的曲名与真圆角专辑封面，提取封面主色柔和渗透，并由免提权 WASAPI Loopback 驱动 16 频段对称声纹（暗夜高定为双层流体丝带），静音 `1.5s` 自动停帧休眠。
 - **即时通讯与系统通知弹落 + 隐私防窥模式**：零 DLL 注入、免管理员权限，整合 `RegisterShellHookWindow`（任务栏闪烁与后台角标）、WASAPI 进程提示音瞬态上升沿、Win10/11 通知中心增量解析与 UI Automation；支持 **4 处入口一键切换「通知隐私模式」**，投屏或开会时瞬时隐藏发件人与正文。
@@ -59,8 +59,8 @@
 | **单击 `SSD` 区域** | 弹性展开控制台并直接进入 **磁盘 / 外接硬盘盒明细** Tab |
 | **单击右侧小箭头 `⌄` / `⌃`** | 展开或收起一体化控制台（展开后点击桌面外部任意位置或按 `ESC` 也会自动收起） |
 | **单击左侧专辑封面** | 快速切换当前播放器的 **播放 / 暂停** |
-| **单击通知横幅上的小锁头** | 原地实时切换 **明文预览 ↔ 隐私模式** |
-| **单击通知横幅其余区域 /「查看」** | 立即前置跳转到对应聊天软件（如微信 / QQ）并收起横幅 |
+| **单击展开控制台顶栏「明文 / 隐私」按钮** | 一键切换全局通知隐私防窥模式（右键菜单与 `Ctrl + Alt + P` 同步控制） |
+| **单击通知横幅 /「查看」** | 立即前置跳转到对应聊天软件（如微信 / QQ）并收起横幅 |
 | **右键灵动岛本体或右下角托盘图标** | 呼出完整简体中文功能菜单 |
 
 ### 2. 全局快捷键一览
@@ -103,7 +103,7 @@
 center_x = -1             # 胶囊本体水平中心 X（-1 配合 auto_center_top 自动顶边居中）
 top_y = -1                # 胶囊本体顶边 Y
 auto_center_top = true    # 是否自动顶边正居中
-theme = "droplet_blue"    # droplet_blue | obsidian_pro | editorial_alabaster | couture_noir
+theme = "european_walnut" # european_walnut | droplet_blue | obsidian_pro | editorial_alabaster | couture_noir
 backdrop = "solid_alpha"  # solid_alpha | acrylic
 click_through = false     # 是否锁定位置并鼠标穿透
 edge_snap = true          # 是否开启 12px 屏幕边缘自动磁吸
@@ -122,7 +122,7 @@ crit_temp_c = 80.0        # 严重高温珊瑚红预警阈值（°C）
 
 | 指标 | 实测结果 | 实现保障 |
 | --- | --- | --- |
-| **单文件体积** | **~479 KB** | `opt-level = "z"` + `lto = "fat"` + `strip = true` + 零重第三方库 |
+| **单文件体积** | **~528 KB** | 内嵌真实胡桃木纹理，仍保持 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
 | **稳态 CPU 占用** | **0.00% ~ 0.05%** | 渲染热路径零堆分配（栈上 UTF-16 格式化）；静默主题自动销毁动画计时器；锁屏/息屏自动挂起采集与渲染 |
 | **句柄稳定性** | **无递增泄漏** | 全链路 Win32 / COM RAII 自动管理，按需启停 ETW 与通知钩子 |
 | **DPI 适配** | **100% ~ 250% 锐利** | 编译期嵌入 `PerMonitorV2` 清单 + 全矢量 Direct2D 1.1 / DirectWrite 渲染 |

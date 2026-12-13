@@ -10,13 +10,13 @@ pub const SHADOW_PAD_X: f32 = 18.0;
 pub const SHADOW_PAD_TOP: f32 = 6.0;
 pub const SHADOW_PAD_BOTTOM: f32 = 22.0;
 
-/// 1. 极薄常驻硬件态本体尺寸（平时贴顶常驻，圆润饱满的液态水滴胶囊高度）
-pub const PILL_COMPACT_W: f32 = 380.0;
+/// 1. 极薄常驻硬件态本体尺寸（容纳 CPU / GPU / SSD 与双行上下行并发带宽 NET）
+pub const PILL_COMPACT_W: f32 = 408.0;
 pub const PILL_COMPACT_H: f32 = 36.0;
 
-/// 2. 极薄音乐融合态本体尺寸（播放音乐时无缝融入真圆角小封面 + 5 柱动态声纹）
-pub const PILL_MUSIC_W: f32 = 444.0;
-pub const PILL_MUSIC_H: f32 = 38.0;
+/// 2. 极薄音乐融合态本体尺寸（融入真圆角小封面 + 5 柱动态声纹 + 双向带宽）
+pub const PILL_MUSIC_W: f32 = 476.0;
+pub const PILL_MUSIC_H: f32 = 40.0;
 
 /// 3. 微信 / QQ / 系统通知弹落横幅态本体尺寸
 pub const PILL_NOTIFY_W: f32 = 428.0;

@@ -21,6 +21,7 @@ pub enum TrayCommand {
     ResetCenterTop = 1004,
     TestWeChatNotify = 1005,
     TogglePrivacyMode = 1006,
+    ThemeWalnut = 1008,
     ThemeDroplet = 1009,
     ThemeObsidian = 1010,
     ThemeAlabaster = 1011,
@@ -40,6 +41,7 @@ impl TrayCommand {
             1004 => Some(Self::ResetCenterTop),
             1005 => Some(Self::TestWeChatNotify),
             1006 => Some(Self::TogglePrivacyMode),
+            1008 => Some(Self::ThemeWalnut),
             1009 => Some(Self::ThemeDroplet),
             1010 => Some(Self::ThemeObsidian),
             1011 => Some(Self::ThemeAlabaster),
@@ -78,6 +80,7 @@ pub fn show_context_menu(
         append_item(menu, TrayCommand::ResetCenterTop as usize, "重置至屏幕顶边正居中", MF_STRING);
         append_check(menu, TrayCommand::ToggleAudioWave as usize, "桌面音乐封面与动态声波", cfg.enable_audio_wave);
 
+        append_check(theme_sub, TrayCommand::ThemeWalnut as usize, ThemePreset::EuropeanWalnut.display_name_zh(), cfg.theme == ThemePreset::EuropeanWalnut);
         append_check(theme_sub, TrayCommand::ThemeDroplet as usize, ThemePreset::DropletBlue.display_name_zh(), cfg.theme == ThemePreset::DropletBlue);
         append_check(theme_sub, TrayCommand::ThemeObsidian as usize, ThemePreset::ObsidianPro.display_name_zh(), cfg.theme == ThemePreset::ObsidianPro);
         append_check(theme_sub, TrayCommand::ThemeAlabaster as usize, ThemePreset::EditorialAlabaster.display_name_zh(), cfg.theme == ThemePreset::EditorialAlabaster);

@@ -10,12 +10,12 @@ use crate::core::stack_text::StackUtf16;
 use crate::render::primitives::audio_wave::draw_audio_wave;
 use crate::render::primitives::droplet_fx::draw_water_drop_bead;
 use crate::render::primitives::glass_surface::{
-    draw_chevron, draw_h_divider, draw_pill_button, draw_play_pause_glyph, draw_privacy_lock_glyph,
-    draw_pulse_dot,
+    draw_chevron, draw_h_divider, draw_pill_button, draw_play_pause_glyph, draw_pulse_dot,
 };
 use crate::render::primitives::luxury_surface::{draw_rounded_bitmap, draw_subcard};
 use crate::render::primitives::progress_bar::draw_progress_bar;
 use crate::render::primitives::trend_curve::draw_trend_curve;
+use crate::render::primitives::walnut_craft::draw_brass_ruby_crown;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::{AlignH, FontKit};
 use crate::theme::palette::{Rgba, ThemePalette};
@@ -58,7 +58,9 @@ fn draw_header_music_bar(
         draw_rounded_bitmap(ctx, bmp, cover_r, 10.0, p.palette.border_top.with_alpha(0.35));
     } else {
         draw_pill_button(ctx, cover_r, 10.0, p.palette.subcard_bg, Some(p.palette.subcard_border));
-        if p.preset.has_droplet_marquee() {
+        if p.preset.is_european_walnut() {
+            draw_brass_ruby_crown(ctx, cover_r.left + 22.0, cover_r.top + 22.0, 5.5, p.metrics.pulse_tick);
+        } else if p.preset.has_droplet_marquee() {
             draw_water_drop_bead(ctx, cover_r.left + 22.0, cover_r.top + 22.0, 6.2, p.marquee_phase);
         } else {
             draw_pulse_dot(ctx, cover_r.left + 22.0, cover_r.top + 22.0, 5.0, p.palette.accent);
@@ -66,8 +68,8 @@ fn draw_header_music_bar(
     }
 
     let close_r = D2D_RECT_F { left: inner_r - 28.0, top: top + 8.0, right: inner_r, bottom: top + 36.0 };
-    let theme_r = D2D_RECT_F { left: close_r.left - 46.0, top: top + 8.0, right: close_r.left - 6.0, bottom: top + 36.0 };
-    let privacy_r = D2D_RECT_F { left: theme_r.left - 32.0, top: top + 8.0, right: theme_r.left - 6.0, bottom: top + 36.0 };
+    let theme_r = D2D_RECT_F { left: close_r.left - 52.0, top: top + 8.0, right: close_r.left - 6.0, bottom: top + 36.0 };
+    let privacy_r = D2D_RECT_F { left: theme_r.left - 42.0, top: top + 8.0, right: theme_r.left - 6.0, bottom: top + 36.0 };
     let play_r = D2D_RECT_F { left: privacy_r.left - 32.0, top: top + 8.0, right: privacy_r.left - 6.0, bottom: top + 36.0 };
 
     draw_pill_button(ctx, play_r, 10.0, p.palette.subcard_bg, Some(p.palette.subcard_border));
@@ -81,18 +83,13 @@ fn draw_header_music_bar(
         p.palette.text_primary,
     );
 
+    // 清晰中文状态按钮：一眼可知当前是「隐私」防窥态还是「明文」预览态，随时点击切换
     let priv_bg = if p.notify_privacy_mode { p.palette.accent_soft } else { p.palette.subcard_bg };
-    let priv_bd = if p.notify_privacy_mode { p.palette.accent.with_alpha(0.45) } else { p.palette.subcard_border };
+    let priv_bd = if p.notify_privacy_mode { p.palette.accent.with_alpha(0.50) } else { p.palette.subcard_border };
     let priv_fg = if p.notify_privacy_mode { p.palette.accent } else { p.palette.text_secondary };
+    let priv_label = if p.notify_privacy_mode { "隐私" } else { "明文" };
     draw_pill_button(ctx, privacy_r, 10.0, priv_bg, Some(priv_bd));
-    draw_privacy_lock_glyph(
-        ctx,
-        strokes,
-        (privacy_r.left + privacy_r.right) * 0.5,
-        (privacy_r.top + privacy_r.bottom) * 0.5,
-        p.notify_privacy_mode,
-        priv_fg,
-    );
+    fonts.draw_str(ctx, &fonts.meta_xs, priv_label, privacy_r, priv_fg, AlignH::Center);
 
     draw_pill_button(ctx, theme_r, 10.0, p.palette.subcard_bg, Some(p.palette.subcard_border));
     fonts.draw_str(ctx, &fonts.meta_xs, p.preset.short_label_zh(), theme_r, p.palette.text_secondary, AlignH::Center);
@@ -113,7 +110,7 @@ fn draw_header_music_bar(
     hits.theme_btn_rect = theme_r;
     hits.expand_toggle_rect = close_r;
 
-    let wave_r = D2D_RECT_F { left: play_r.left - 70.0, top: top + 10.0, right: play_r.left - 8.0, bottom: top + 34.0 };
+    let wave_r = D2D_RECT_F { left: play_r.left - 62.0, top: top + 10.0, right: play_r.left - 8.0, bottom: top + 34.0 };
     draw_audio_wave(ctx, factory, strokes, wave_r, p.audio, p.preset, p.palette, p.album_accent);
 
     let text_l = cover_r.right + 12.0;
@@ -164,7 +161,7 @@ fn draw_hardware_trio(
         sub_buf.push_str("占用率");
         p.palette.text_primary
     };
-    draw_metric_card_header(ctx, fonts, r0, "CPU", main_buf.as_slice(), sub_buf.as_slice(), cpu_col, p.palette);
+    draw_metric_card_header(ctx, fonts, r0, "CPU", main_buf.as_slice(), sub_buf.as_slice(), cpu_col, p.preset.is_european_walnut(), p.palette);
     let curve0 = D2D_RECT_F { left: r0.left + 10.0, top: r0.bottom - 24.0, right: r0.right - 10.0, bottom: r0.bottom - 8.0 };
     draw_trend_curve(ctx, factory, strokes, curve0, &m.cpu_history, p.palette.accent);
 
@@ -187,7 +184,7 @@ fn draw_hardware_trio(
         sub_buf.push_str("无独显");
         p.palette.text_muted
     };
-    draw_metric_card_header(ctx, fonts, r1, "GPU", main_buf.as_slice(), sub_buf.as_slice(), gpu_col, p.palette);
+    draw_metric_card_header(ctx, fonts, r1, "GPU", main_buf.as_slice(), sub_buf.as_slice(), gpu_col, p.preset.is_european_walnut(), p.palette);
     let curve1 = D2D_RECT_F { left: r1.left + 10.0, top: r1.bottom - 24.0, right: r1.right - 10.0, bottom: r1.bottom - 8.0 };
     draw_trend_curve(ctx, factory, strokes, curve1, &m.gpu_history, p.palette.warn);
 
@@ -198,7 +195,7 @@ fn draw_hardware_trio(
     sub_buf.clear();
     main_buf.push_gb(m.ram_used_gb);
     sub_buf.push_pct(m.ram_usage_pct);
-    draw_metric_card_header(ctx, fonts, r2, "RAM", main_buf.as_slice(), sub_buf.as_slice(), p.palette.text_primary, p.palette);
+    draw_metric_card_header(ctx, fonts, r2, "RAM", main_buf.as_slice(), sub_buf.as_slice(), p.palette.text_primary, p.preset.is_european_walnut(), p.palette);
     let total_r = D2D_RECT_F { left: r2.left + 10.0, top: r2.bottom - 30.0, right: r2.right - 10.0, bottom: r2.bottom - 16.0 };
     sub_buf.clear();
     sub_buf.push_str("共 ");
@@ -217,6 +214,7 @@ fn draw_metric_card_header(
     main_val: &[u16],
     sub_val: &[u16],
     main_col: Rgba,
+    use_serif: bool,
     palette: &ThemePalette,
 ) {
     let lbl_r = D2D_RECT_F { left: r.left + 10.0, top: r.top + 8.0, right: r.left + 56.0, bottom: r.top + 22.0 };
@@ -224,5 +222,6 @@ fn draw_metric_card_header(
     let val_r = D2D_RECT_F { left: r.left + 10.0, top: r.top + 24.0, right: r.right - 10.0, bottom: r.top + 56.0 };
     fonts.draw_str(ctx, &fonts.label_xs, label, lbl_r, palette.text_muted, AlignH::Left);
     fonts.draw_utf16_tnum(ctx, &fonts.meta_xs, sub_val, sub_r, palette.text_secondary, AlignH::Right);
-    fonts.draw_utf16_tnum(ctx, &fonts.value_lg, main_val, val_r, main_col, AlignH::Left);
+    let val_fmt = if use_serif { &fonts.value_serif_lg } else { &fonts.value_lg };
+    fonts.draw_utf16_tnum(ctx, val_fmt, main_val, val_r, main_col, AlignH::Left);
 }

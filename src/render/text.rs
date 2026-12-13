@@ -30,12 +30,14 @@ pub enum AlignH {
 pub struct FontKit {
     pub dwrite: IDWriteFactory,
     pub tnum_typo: IDWriteTypography,
-    pub label_xs: IDWriteTextFormat,   // 9.5 DIP 极薄胶囊微标 (CPU / GPU / SSD / NET)
-    pub value_pill: IDWriteTextFormat, // 12.5 DIP 极薄胶囊等宽读数 (44° / 12% / 1.4M)
-    pub value_lg: IDWriteTextFormat,   // 26.0 DIP 展开控制台轻盈大读数
-    pub title_zh: IDWriteTextFormat,   // 12.5 DIP SemiBold 中文标题（歌名 / 通知应用名）
-    pub body_zh: IDWriteTextFormat,    // 11.8 DIP 中文正文（进程名 / 磁盘名 / 通知正文）
-    pub meta_xs: IDWriteTextFormat,    // 10.2 DIP 副标注与辅助按钮文字
+    pub label_xs: IDWriteTextFormat,       // 9.5 DIP 极薄胶囊微标 (CPU / GPU / SSD / NET)
+    pub value_pill: IDWriteTextFormat,     // 12.5 DIP 极薄胶囊等宽读数 (44° / 12% / 1.4M)
+    pub rate_dual: IDWriteTextFormat,      // 10.2 DIP 双行上下行并发网速 (↑12K / ↓1.8M)
+    pub value_lg: IDWriteTextFormat,       // 26.0 DIP 展开控制台轻盈无衬线大读数
+    pub value_serif_lg: IDWriteTextFormat, // 26.0 DIP 欧式胡桃木主题古典衬线表盘大读数
+    pub title_zh: IDWriteTextFormat,       // 12.5 DIP SemiBold 中文标题（歌名 / 通知应用名）
+    pub body_zh: IDWriteTextFormat,        // 11.8 DIP 中文正文（进程名 / 磁盘名 / 通知正文）
+    pub meta_xs: IDWriteTextFormat,        // 10.2 DIP 副标注与辅助按钮文字
 }
 
 impl FontKit {
@@ -54,6 +56,7 @@ impl FontKit {
         };
 
         let ui_font = "Segoe UI Variable Display";
+        let serif_font = "Georgia";
         let zh_font = "Microsoft YaHei UI";
 
         Ok(Self {
@@ -61,7 +64,9 @@ impl FontKit {
             tnum_typo,
             label_xs: make_format(dwrite, ui_font, 9.5, DWRITE_FONT_WEIGHT_MEDIUM)?,
             value_pill: make_format(dwrite, ui_font, 12.5, DWRITE_FONT_WEIGHT_SEMI_BOLD)?,
+            rate_dual: make_format(dwrite, ui_font, 10.2, DWRITE_FONT_WEIGHT_MEDIUM)?,
             value_lg: make_format(dwrite, ui_font, 26.0, DWRITE_FONT_WEIGHT_LIGHT)?,
+            value_serif_lg: make_format(dwrite, serif_font, 25.0, DWRITE_FONT_WEIGHT_NORMAL)?,
             title_zh: make_format(dwrite, zh_font, 12.5, DWRITE_FONT_WEIGHT_SEMI_BOLD)?,
             body_zh: make_format(dwrite, zh_font, 11.8, DWRITE_FONT_WEIGHT_NORMAL)?,
             meta_xs: make_format(dwrite, zh_font, 10.2, DWRITE_FONT_WEIGHT_NORMAL)?,

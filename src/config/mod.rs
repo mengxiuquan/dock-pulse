@@ -63,7 +63,7 @@ impl Default for AppConfig {
             center_x: -1,
             top_y: -1,
             auto_center_top: true,
-            theme: ThemePreset::DropletBlue,
+            theme: ThemePreset::EuropeanWalnut,
             backdrop: BackdropMode::SolidAlpha,
             click_through: false,
             edge_snap: true,
