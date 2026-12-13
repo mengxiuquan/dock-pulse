@@ -5,6 +5,7 @@ pub mod color_extract;
 pub mod glass_surface;
 pub mod luxury_surface;
 pub mod mini_gauges;
+pub mod optical_glass;
 pub mod progress_bar;
 pub mod shells_dark;
 pub mod shells_light;

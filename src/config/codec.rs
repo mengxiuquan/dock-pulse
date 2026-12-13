@@ -62,7 +62,7 @@ pub fn serialize_toml(cfg: &AppConfig) -> String {
         center_x = {}\n\
         top_y = {}\n\
         auto_center_top = {}\n\
-        theme = \"{}\"            # mecha_amber | liquid_split | vacuum_tube | emerald_crystal | braun_ceramic | swiss_horology | wedgwood_porcelain | travertine_villa | european_walnut\n\
+        theme = \"{}\"            # mecha_amber | liquid_split | vacuum_tube | emerald_crystal | braun_ceramic | swiss_horology | wedgwood_porcelain | travertine_villa | european_walnut | optical_glass\n\
         backdrop = \"{}\"         # solid_alpha | acrylic\n\
         click_through = {}\n\
         edge_snap = {}\n\
@@ -150,12 +150,13 @@ mod tests {
         cfg.center_x = 1280;
         cfg.top_y = 12;
         cfg.auto_center_top = false;
-        cfg.theme = ThemePreset::SwissHorology;
+        cfg.theme = ThemePreset::OpticalGlass;
         cfg.notify_privacy_mode = true;
 
         let text = serialize_toml(&cfg);
         let parsed = parse_toml(&text);
         assert_eq!(parsed, cfg);
+        assert_eq!(ThemePreset::OpticalGlass.next(), ThemePreset::MechaAmber);
     }
 
     #[test]

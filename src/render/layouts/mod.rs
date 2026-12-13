@@ -1,4 +1,4 @@
-// 一体化实体器物灵动岛布局总控（统一分发 9 款典藏外壳 + 极薄微仪表态 / 通知态 / 展开控制台态）
+// 一体化实体器物灵动岛布局总控（统一分发 10 款典藏外壳 + 极薄微仪表态 / 通知态 / 展开控制台态）
 
 pub mod island_expanded;
 pub mod island_tabs;
@@ -11,6 +11,7 @@ use windows::Win32::Graphics::Direct2D::{
 
 use crate::audio::AudioSnapshot;
 use crate::notify::{IslandNotification, NotifyKind};
+use crate::render::primitives::optical_glass::draw_optical_glass_shell;
 use crate::render::primitives::shells_dark::{
     draw_emerald_crystal_shell, draw_liquid_split_shell, draw_mecha_amber_shell,
     draw_vacuum_tube_shell,
@@ -94,7 +95,7 @@ pub fn draw_unified_island(
         }
     });
 
-    // 1. 按当前主题流派绘制专属实体器物外壳（9 套完全独立的物理工艺结构）
+    // 1. 按当前主题流派绘制专属实体器物外壳（10 套完全独立的物理工艺结构）
     match p.preset {
         ThemePreset::MechaAmber => draw_mecha_amber_shell(ctx, factory, body, p.palette),
         ThemePreset::LiquidSplit => draw_liquid_split_shell(ctx, factory, body, p.palette),
@@ -108,6 +109,7 @@ pub fn draw_unified_island(
             let wr = if body_h <= 52.0 { body_h * 0.46 } else { 18.0 };
             draw_walnut_shell(ctx, body, wr, p.walnut_wood, p.palette, notify_glow);
         }
+        ThemePreset::OpticalGlass => draw_optical_glass_shell(ctx, body, radius, p.palette),
     }
 
     // 2. 用本体矩形安全裁剪并绘制内部精密微仪表 / 通知横幅 / 展开控制台

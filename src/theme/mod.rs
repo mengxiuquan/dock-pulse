@@ -1,10 +1,10 @@
-// 高奢视觉主题引擎（9 套典藏与实体器物风格一键轮换）
+// 高奢视觉主题引擎（10 套典藏与实体器物风格一键轮换）
 
 pub mod metrics;
 pub mod palette;
 pub mod palette_craft;
 
-/// 内置九套灵动岛实体器物与典藏视觉主题
+/// 内置十套灵动岛实体器物与典藏视觉主题
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThemePreset {
     /// 1. 黑钛机甲 · 琥珀仪表（八角斜切装甲 + 微螺钉 + 琥珀背光与刻度）
@@ -25,6 +25,8 @@ pub enum ThemePreset {
     TravertineVilla,
     /// 9. 欧式胡桃木 · 复古黄铜（真实微距深胡桃木瘤纹 + 双金丝黄铜嵌边）
     EuropeanWalnut,
+    /// 10. 光学液玻 · 钛白镜圈（香槟钛拉丝环 + 通透白玻璃焦散 + 徕卡红宝石镜头）
+    OpticalGlass,
 }
 
 impl Default for ThemePreset {
@@ -45,6 +47,7 @@ impl ThemePreset {
             Self::WedgwoodPorcelain => "wedgwood_porcelain",
             Self::TravertineVilla => "travertine_villa",
             Self::EuropeanWalnut => "european_walnut",
+            Self::OpticalGlass => "optical_glass",
         }
     }
 
@@ -59,6 +62,7 @@ impl ThemePreset {
             Self::WedgwoodPorcelain => "皇家瓷蓝 · 鎏金浮雕",
             Self::TravertineVilla => "意式洞石 · 实木格栅",
             Self::EuropeanWalnut => "欧式胡桃木 · 复古黄铜",
+            Self::OpticalGlass => "光学液玻 · 钛白镜圈",
         }
     }
 
@@ -73,6 +77,7 @@ impl ThemePreset {
             Self::WedgwoodPorcelain => "瓷蓝",
             Self::TravertineVilla => "洞石",
             Self::EuropeanWalnut => "胡桃",
+            Self::OpticalGlass => "液玻",
         }
     }
 
@@ -87,6 +92,7 @@ impl ThemePreset {
             "wedgwood_porcelain" | "wedgwood" => Self::WedgwoodPorcelain,
             "travertine_villa" | "travertine" => Self::TravertineVilla,
             "european_walnut" | "walnut" => Self::EuropeanWalnut,
+            "optical_glass" | "optical" => Self::OpticalGlass,
             _ => Self::MechaAmber,
         }
     }
@@ -101,7 +107,8 @@ impl ThemePreset {
             Self::SwissHorology => Self::WedgwoodPorcelain,
             Self::WedgwoodPorcelain => Self::TravertineVilla,
             Self::TravertineVilla => Self::EuropeanWalnut,
-            Self::EuropeanWalnut => Self::MechaAmber,
+            Self::EuropeanWalnut => Self::OpticalGlass,
+            Self::OpticalGlass => Self::MechaAmber,
         }
     }
 

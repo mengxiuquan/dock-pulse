@@ -79,6 +79,7 @@ impl ThemePalette {
             ThemePreset::WedgwoodPorcelain => Self::wedgwood_porcelain(),
             ThemePreset::TravertineVilla => Self::travertine_villa(),
             ThemePreset::EuropeanWalnut => Self::european_walnut(),
+            ThemePreset::OpticalGlass => Self::optical_glass(),
         }
     }
 

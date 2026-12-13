@@ -14,6 +14,7 @@ use crate::render::primitives::luxury_surface::draw_rounded_bitmap;
 use crate::render::primitives::mini_gauges::{
     draw_cpu_gauge, draw_gpu_temp_dial, draw_ssd_activity_gauge, draw_theme_core_badge,
 };
+use crate::render::primitives::optical_glass::draw_optical_compact_strip;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::{AlignH, FontKit};
 use crate::theme::palette::{Rgba, ThemePalette};
@@ -31,10 +32,11 @@ fn strip_insets(preset: ThemePreset) -> (f32, f32) {
         ThemePreset::WedgwoodPorcelain => (16.0, 16.0),
         ThemePreset::TravertineVilla => (34.0, 32.0),
         ThemePreset::EuropeanWalnut => (12.0, 12.0),
+        ThemePreset::OpticalGlass => (12.0, 14.0),
     }
 }
 
-/// 绘制常驻实体器物微仪表条（左端核心/封面 + CPU/GPU/SSD 实时微仪表 + 双行 ↑/↓ 带宽 + 右端 5 柱声纹与展开）
+/// 绘制常驻实体器物微仪表条（左端核心/封面 + CPU/GPU/SSD 实时微仪表 + 双行 ↑/↓ 带宽 + 右端声纹与展开）
 pub fn draw_compact_strip(
     ctx: &ID2D1DeviceContext,
     fonts: &FontKit,
@@ -43,6 +45,10 @@ pub fn draw_compact_strip(
     p: &IslandRenderParams<'_>,
     hits: &mut IslandHitZones,
 ) {
+    if p.preset == ThemePreset::OpticalGlass {
+        draw_optical_compact_strip(ctx, fonts, strokes, body, p, hits);
+        return;
+    }
     let h = body.bottom - body.top;
     let mid_y = (body.top + body.bottom) * 0.5;
     let (pad_l, pad_r) = strip_insets(p.preset);

@@ -1,4 +1,4 @@
-// 8 款传奇实体器物主题色盘扩展模块（保持 palette.rs 精短高内聚）
+// 9 款传奇实体器物主题色盘扩展模块（保持 palette.rs 精短高内聚）
 
 use super::palette::{Rgba, ThemePalette};
 
@@ -256,6 +256,38 @@ impl ThemePalette {
             crit: Rgba::from_rgb(206, 72, 54, 1.0),
             wechat_green: Rgba::from_rgb(28, 166, 94, 1.0),
             system_blue: Rgba::from_rgb(76, 126, 172, 1.0),
+        }
+    }
+
+    /// 10. 光学液玻 · 钛白镜圈：通透液态白光学玻璃 + 香槟钛拉丝外环 + 石板雾霾蓝上行 + 暖赤橙游标点
+    pub const fn optical_glass() -> Self {
+        Self {
+            bg_top: Rgba::from_rgb(250, 251, 252, 0.91),
+            bg_bottom: Rgba::from_rgb(232, 234, 238, 0.94),
+            border_top: Rgba::from_rgb(255, 255, 255, 0.96),
+            border_bottom: Rgba::from_rgb(164, 156, 144, 0.88),
+            top_sheen: Rgba::from_rgb(255, 255, 255, 0.88),
+            shadow_color: Rgba::from_rgb(76, 68, 56, 1.0),
+            shadow_strength: 0.22,
+
+            subcard_bg: Rgba::from_rgb(32, 36, 44, 0.042),
+            subcard_border: Rgba::from_rgb(142, 138, 132, 0.20),
+            pill_active_bg: Rgba::from_rgb(98, 120, 152, 0.14),
+            divider: Rgba::from_rgb(128, 132, 138, 0.16),
+            track_bg: Rgba::from_rgb(132, 136, 142, 0.34),
+
+            text_primary: Rgba::from_rgb(18, 21, 26, 0.97),       // 锐利光学墨黑
+            text_secondary: Rgba::from_rgb(98, 118, 148, 0.96),   // 高级石板雾霾蓝
+            text_muted: Rgba::from_rgb(122, 124, 128, 0.90),
+
+            accent: Rgba::from_rgb(98, 120, 152, 1.0),            // 石板雾霾蓝
+            accent_soft: Rgba::from_rgb(98, 120, 152, 0.15),
+            wave_primary: Rgba::from_rgb(74, 78, 84, 0.94),       // 精密深石墨
+            wave_secondary: Rgba::from_rgb(180, 184, 190, 0.52),  // 极浅银灰底槽
+            warn: Rgba::from_rgb(218, 110, 74, 1.0),              // 暖赤橙游标圆点
+            crit: Rgba::from_rgb(198, 46, 52, 1.0),               // 深邃宝石红
+            wechat_green: Rgba::from_rgb(22, 178, 98, 1.0),
+            system_blue: Rgba::from_rgb(74, 118, 168, 1.0),
         }
     }
 }

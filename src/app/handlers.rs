@@ -49,6 +49,7 @@ impl AppState {
             TrayCommand::ThemeWedgwood => self.set_theme(ThemePreset::WedgwoodPorcelain),
             TrayCommand::ThemeTravertine => self.set_theme(ThemePreset::TravertineVilla),
             TrayCommand::ThemeWalnut => self.set_theme(ThemePreset::EuropeanWalnut),
+            TrayCommand::ThemeOptical => self.set_theme(ThemePreset::OpticalGlass),
             TrayCommand::ToggleAudioWave => {
                 self.cfg.enable_audio_wave = !self.cfg.enable_audio_wave;
                 self.audio_worker.set_enabled(self.cfg.enable_audio_wave);
