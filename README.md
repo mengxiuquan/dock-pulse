@@ -4,10 +4,10 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#系统要求与下载)
-[![Size](https://img.shields.io/badge/Portable%20EXE-~659%20KB-10B981.svg)](#性能与体积指标)
-[![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%203D%20SDF%20PBR%20%2B%20Direct2D-orange.svg)](#从源码构建与打包)
+[![Size](https://img.shields.io/badge/Portable%20EXE-~1.22%20MB-10B981.svg)](#性能与体积指标)
+[![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20Direct2D%20%2B%20Baked%20PBR-orange.svg)](#从源码构建与打包)
 
-纯原生 **Rust + Win32 + Direct3D 11 + 自研 3D SDF 物理光追材质引擎 + Direct2D 1.1 硬件 GPU 高斯阴影 (`CLSID_D2D1Shadow`) + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**。内置 **15 款 3D 物理拟物实体雕塑皮肤（真实摄影棚 HDRI 软箱反射 / GGX 各向异性拉丝金属 / Beer-Lambert 吹制玻璃菲涅耳折射 / 3D 球透镜折射 / 专属黄金纵横比）**，切皮肤毫秒级缓存位图，稳态 CPU 占用 **0.00% ~ 0.05%**，单个绿色便携 `.exe` 体积仅 **~651 KB**。
+纯原生 **Rust + Win32 + Direct3D 11 + 高精物理外壳烘焙混合管线 + Direct2D 1.1 / DirectWrite + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**。内置 **15 款实体器物拟物皮肤**（7 款主力器物采用 1.5x 工业产品级透明物理外壳直通渲染，彻底跳过每帧离屏阴影模糊 Pass；另 8 款由 3D SDF 物理光追实时缓存），全皮肤配备原生融合通知态与光学宝石变色核心。稳态 CPU 占用 **~0.049%**，任务管理器私有工作集仅 **~11 MB**，单文件便携 `.exe` 体积 **~1.22 MB**。
 
 ---
 
@@ -152,10 +152,11 @@ crit_temp_c = 80.0        # 严重高温珊瑚红预警阈值（°C）
 
 | 指标 | 实测结果 | 实现保障 |
 | --- | --- | --- |
-| **单文件体积** | **~659 KB** | 包含完整 3D SDF 物理光追引擎 + 15 款雕塑皮肤 + 全皮肤原生通知融合，保持 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
-| **稳态 CPU 占用** | **0.00% ~ 0.05%** | 渲染热路径零堆分配（栈上 UTF-16 格式化）；静默主题自动销毁动画计时器；锁屏/息屏自动挂起采集与渲染 |
-| **句柄稳定性** | **无递增泄漏** | 全链路 Win32 / COM RAII 自动管理，按需启停 ETW 与通知钩子 |
-| **DPI 适配** | **100% ~ 250% 锐利** | 编译期嵌入 `PerMonitorV2` 清单 + 全矢量 Direct2D 1.1 / DirectWrite 渲染 |
+| **单文件体积** | **~1.22 MB** | 内嵌 7 款 1.5x 真透明高精物理外壳 + 15 款全皮肤 + 全皮肤原生融合通知，开启 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
+| **私有工作集内存** | **~11.0 MB** | 仅常驻当前 1 款活跃皮肤位图（切换即释放旧显存），阴影着色器与胡桃木贴图真懒加载，配合 `IDXGIDevice3::Trim()` 主动回收驱动冷页 |
+| **稳态 CPU 占用** | **0.00% ~ 0.05%** | 主力器物直通主缓冲 1 次 GPU 贴图（零每帧离屏模糊），零堆 UTF-16 格式化，音频声波 30fps 节流，静音/锁屏自动停帧休眠 |
+| **句柄稳定性** | **零递增泄漏** | 全链路 Win32 / COM RAII 自动管理，按需启停 ETW 与通知钩子 |
+| **DPI 适配** | **100% ~ 250% 锐利** | 编译期嵌入 `PerMonitorV2` 清单 + 1.5x 超采样透明外壳 + Direct2D 1.1 / DirectWrite 亚像素抗锯齿渲染 |
 
 ---
 
@@ -169,7 +170,7 @@ crit_temp_c = 80.0        # 严重高温珊瑚红预警阈值（°C）
 ### 本地编译与测试
 
 ```powershell
-# 运行全部 19 项单元测试
+# 运行全部 21 项单元测试
 cargo test
 
 # 编译静态 CRT 零运行库单文件 Release（产物位于 target\x86_64-pc-windows-msvc\release\dock-pulse.exe）
@@ -191,6 +192,8 @@ cargo build --release --target x86_64-pc-windows-msvc
 dock-pulse/
 ├── .cargo/config.toml            # +crt-static 静态链接 CRT 配置（零 VCRUNTIME140 依赖）
 ├── .github/workflows/            # GitHub Actions 自动测试、编译与 Tag Release 发布流
+├── assets/shells/                # 7 款主力器物 1.5x 真透明物理外壳（供编译期零依赖嵌入）
+├── design/                       # 交互式实体器物拟物视觉评审台与空壳烘焙源码（SVG/HTML）
 ├── scripts/pack-portable.ps1     # 一键本地绿色便携 ZIP 打包脚本
 ├── res/app.manifest              # PerMonitorV2 DPI 感知清单（由 build.rs 嵌入）
 └── src/
@@ -201,9 +204,9 @@ dock-pulse/
     ├── config/                   # 轻量无 serde TOML 编解码与开机自启注册表管理
     ├── core/                     # 零堆 UTF-16 格式化器、定长环形缓冲与 WIC 图像解码
     ├── notify/                   # 四通道零侵入通知引擎（ShellHook / WASAPI / WPN / UIA）
-    ├── render/                   # Direct3D11 + Direct2D 1.1 + DirectComposition 管线与布局原语
+    ├── render/                   # Direct3D11 + Direct2D 1.1 + DirectComposition + 高精混合渲染管线
     ├── sensors/                  # 多源硬件遥测（Win32 / NVML / ADL / HWiNFO / PawnIO / 磁盘 / ETW）
-    ├── theme/                    # 四套视觉主题色盘与 4 DIP 几何栅格令牌
+    ├── theme/                    # 15 款实体器物色盘与 4 DIP 几何栅格令牌
     └── window/                   # 无边框浮窗、阴影补偿 12px 边缘磁吸、原生中文托盘菜单
 ```
 

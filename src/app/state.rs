@@ -16,11 +16,11 @@ use crate::config::AppConfig;
 use crate::notify::listener::NotificationListener;
 use crate::notify::shell_hook::ShellHookGuard;
 use crate::notify::IslandNotification;
+use crate::render::baked::BakedShellCache;
 use crate::render::device::GraphicsShared;
 use crate::render::gpu_shadow::GpuShadowLayer;
 use crate::render::layouts::{IslandHitZones, IslandTab};
 use crate::render::pbr::PbrShellCache;
-use crate::render::primitives::walnut_craft::decode_walnut_bitmap;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::FontKit;
 use crate::sensors::proc_net::ProcessNetMonitor;
@@ -43,6 +43,7 @@ pub struct AppState {
 
     /// 唯一一体化高奢灵动岛窗体与 3D 物理光追缓存/GPU 硬件阴影管线
     pub island_win: FloatingWindow,
+    pub baked_cache: BakedShellCache,
     pub pbr_cache: PbrShellCache,
     pub gpu_shadow: GpuShadowLayer,
     pub album_cover: Option<ID2D1Bitmap>,
@@ -104,8 +105,10 @@ impl AppState {
             true,
         )?;
 
-        let walnut_wood = decode_walnut_bitmap(island_win.surface.d2d_context());
-        let gpu_shadow = GpuShadowLayer::new(island_win.surface.d2d_context());
+        // 懒加载重型 GPU 资源：胡桃木贴图与阴影着色器均不在冷启动预创建，压低常驻私有工作集
+        let walnut_wood = None;
+        let gpu_shadow = GpuShadowLayer::new();
+        let baked_cache = BakedShellCache::new();
         let pbr_cache = PbrShellCache::new();
 
         let tray = TrayHost::new(island_win.hwnd, WM_APP_TRAY);
@@ -127,6 +130,7 @@ impl AppState {
             fonts,
             strokes,
             island_win,
+            baked_cache,
             pbr_cache,
             gpu_shadow,
             album_cover: None,

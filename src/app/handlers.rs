@@ -95,6 +95,7 @@ impl AppState {
         self.cfg.theme = theme;
         apply_backdrop(self.island_win.hwnd, self.cfg.backdrop, theme.prefers_dark_chrome());
         self.persist_and_redraw();
+        self.shared.trim_memory();
     }
 
     pub fn reset_center_top(&mut self) {

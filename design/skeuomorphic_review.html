@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dock Pulse — 实体器物拟物视觉评审台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/studio.css" />
+  <link rel="stylesheet" href="styles/objects.css" />
+</head>
+<body data-env="warm">
+  <!-- 顶部克制评审工具栏：中性面、4px 栅格、无发光、无多余装饰 -->
+  <header class="studio-bar">
+    <div class="studio-bar__inner">
+      <div class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <div class="brand__text">
+          <h1 class="brand__title">Dock Pulse 拟物视觉评审台</h1>
+          <p class="brand__sub">7 款实体器物 1:1 比例与原生通知形态定稿确认</p>
+        </div>
+      </div>
+
+      <div class="controls" role="toolbar" aria-label="评审视图控制">
+        <div class="control-group">
+          <span class="control-group__label">形态</span>
+          <div class="segmented" data-control="mode">
+            <button type="button" class="seg-btn is-active" data-value="compact">硬件常驻</button>
+            <button type="button" class="seg-btn" data-value="wechat">微信通知</button>
+            <button type="button" class="seg-btn" data-value="privacy">隐私防窥</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-group__label">桌面背景</span>
+          <div class="segmented" data-control="env">
+            <button type="button" class="seg-btn is-active" data-value="auto">原光展台</button>
+            <button type="button" class="seg-btn" data-value="warm">晨光浅桌</button>
+            <button type="button" class="seg-btn" data-value="dark">深夜暗桌</button>
+            <button type="button" class="seg-btn" data-value="ide">应用顶栏</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-group__label">比例</span>
+          <div class="segmented" data-control="scale">
+            <button type="button" class="seg-btn is-active" data-value="1">1:1 实寸</button>
+            <button type="button" class="seg-btn" data-value="1.35">1.35x 检视</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <!-- 顶部评审说明：精简两列对比，直指本次核心修正 -->
+    <section class="brief" aria-label="本轮视觉修正要点">
+      <div class="brief__item">
+        <h2 class="brief__title">真实物理材质</h2>
+        <p class="brief__desc">以工业产品摄影为基准重构光影层级：吹制玻璃采用低浑浊透射本体、双棱全内反射边与真实底部焦散光斑；CNC 铝采用柔和哑光阳极氧化与冲压凹缝；光学红宝去除卡通白圆斑，改为深邃凸透镜内折射。</p>
+      </div>
+      <div class="brief__item">
+        <h2 class="brief__title">全皮肤原生通知</h2>
+        <p class="brief__desc">彻底取消统一绿卡与廉价外发光。收到消息时仅以器物自身物理语言响应——左端光学宝石内芯转为翡翠色，消息直接排布在各自安全内舱或合体翻页屏中，右侧独立尾泡、凹槽盒或悬浮翼片化为原生「查看」按键。</p>
+      </div>
+    </section>
+
+    <!-- 7 款实体器物摄影棚展陈区 -->
+    <section class="gallery" id="gallery" aria-label="实体器物皮肤清单">
+      <!-- 由 scripts/app.js 按模块化组件动态挂载 -->
+    </section>
+
+    <!-- 确认后原生 Rust 1:1 落地架构说明 -->
+    <section class="blueprint" aria-label="Rust 原生还原方案">
+      <div class="blueprint__head">
+        <h2 class="blueprint__title">确认设计稿后的 Rust 1:1 像素还原方案</h2>
+        <span class="blueprint__meta">预计单文件体积 &lt; 1.2 MB · 稳态 CPU &lt; 0.06%</span>
+      </div>
+      <div class="blueprint__grid">
+        <div class="blueprint__col">
+          <h3 class="blueprint__sub">为什么纯数学 SDF 之前显廉价</h3>
+          <p class="blueprint__text">单靠几十行手写数学公式很难兼顾微螺丝沉孔、60 齿表冠刻度、冲压细凹槽、厚壁玻璃双折射与底部焦散光斑，容易退化为生硬渐变和塑料高光。</p>
+        </div>
+        <div class="blueprint__col">
+          <h3 class="blueprint__sub">工业级混合渲染管线（零失真）</h3>
+          <p class="blueprint__text">定稿后，将每款器物的静态物理外壳（含透明通道、焦散、倒角、表冠刻度）按 2x 高分无损烘焙为轻量内嵌贴图，运行期交由 Direct2D GPU 直接贴图，实时叠加等宽数字、曲线、声波与原生通知交互层。</p>
+        </div>
+        <div class="blueprint__col">
+          <h3 class="blueprint__sub">通知与动态交互完全原生态</h3>
+          <p class="blueprint__text">左侧光学状态核心（常驻珊瑚红 / 微信翡翠绿 / 隐私冷银珠）、翻页合体屏、右侧「查看」实体按压反馈以及 60fps 弹簧过渡，全部保持纯原生 Win32 + DirectComposition 实时驱动。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-foot">
+    <div class="studio-foot__inner">
+      <span>Dock Pulse 开源桌面实体器物灵动岛 · 视觉定稿评审</span>
+      <span>可直接点击任意器物卡片内的「切换通知」或点击器物上的「查看」键测试单卡交互</span>
+    </div>
+  </footer>
+
+  <!-- 模块化脚本（普通脚本加载，双击本地 HTML 零 CORS 问题） -->
+  <script src="scripts/data.js"></script>
+  <script src="scripts/skins_glass.js"></script>
+  <script src="scripts/skins_metal.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>

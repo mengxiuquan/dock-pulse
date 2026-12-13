@@ -40,6 +40,7 @@ pub fn run() -> Result<()> {
     let mut app = AppState::initialize(wndproc)?;
     app.render_island();
     app.sync_anim_timer();
+    app.shared.trim_memory();
     APP.with(|cell| *cell.borrow_mut() = Some(app));
 
     unsafe {

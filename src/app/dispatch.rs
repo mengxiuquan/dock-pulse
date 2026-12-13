@@ -11,6 +11,7 @@ use super::messages::{TIMER_ANIM_ID, TIMER_NOTIFY_EXPIRE_ID};
 use super::state::AppState;
 use crate::core::wic_decode;
 use crate::notify::NotifyKind;
+use crate::render::baked::{draw_baked_island, is_baked_theme};
 use crate::render::gpu_shadow::ShadowSpec;
 use crate::render::layouts::{draw_unified_island, IslandRenderParams};
 use crate::render::pbr::shading::ShellVisualMode;
@@ -26,7 +27,8 @@ impl AppState {
             (PILL_EXPANDED_W, PILL_EXPANDED_H)
         } else {
             let (bw, bh) = self.cfg.theme.compact_body_size();
-            if self.active_notification.is_some() {
+            if self.active_notification.is_some() || is_baked_theme(self.cfg.theme) {
+                // 通知态与 7 款高精烘焙皮肤均保持固定黄金比例（避免播歌切换引起冗余 SwapChain 重建）
                 (bw, bh)
             } else if self.cfg.enable_audio_wave
                 && (self.latest_audio.is_audible
@@ -59,7 +61,9 @@ impl AppState {
         if let Some(enable) = self.scheduler.sync_demand(need_high_fps) {
             unsafe {
                 if enable {
-                    let _ = SetTimer(self.island_win.hwnd, TIMER_ANIM_ID, 16, None);
+                    // 形变动画保持 60fps(16ms) 丝滑，纯声波律动采用 30fps(33ms) 功耗减半
+                    let interval_ms = if morphing { 16 } else { 33 };
+                    let _ = SetTimer(self.island_win.hwnd, TIMER_ANIM_ID, interval_ms, None);
                 } else {
                     let _ = KillTimer(self.island_win.hwnd, TIMER_ANIM_ID);
                 }
@@ -139,12 +143,23 @@ impl AppState {
     pub fn render_island(&mut self) {
         let pal = ThemePalette::for_preset(self.cfg.theme);
         let mut next_hits = self.hits;
+        let preset = self.cfg.theme;
+        // 胡桃木纹理严格按需懒加载：仅切到欧式胡桃木时解码，切走立刻释放显存
+        if preset == ThemePreset::EuropeanWalnut {
+            if self.walnut_wood.is_none() {
+                self.walnut_wood = crate::render::primitives::walnut_craft::decode_walnut_bitmap(
+                    self.island_win.surface.d2d_context(),
+                );
+            }
+        } else if self.walnut_wood.is_some() {
+            self.walnut_wood = None;
+        }
         let cover_ref = self.album_cover.as_ref();
         let wood_ref = self.walnut_wood.as_ref();
         let note_ref = self.active_notification.as_ref();
         let proc_snap = self.proc_net.snapshot();
-        let preset = self.cfg.theme;
         let expanded = self.expanded;
+        let baked_cache = &mut self.baked_cache;
         let pbr_cache = &mut self.pbr_cache;
         let gpu_shadow = &mut self.gpu_shadow;
 
@@ -156,6 +171,38 @@ impl AppState {
         };
         let shadow_spec = shadow_spec_for(preset, &pal, shell_mode);
         let need_recreate = self.island_win.surface.draw_frame(&self.shared, |ctx, cw, ch| {
+            // 极速通道：7 款高精烘焙皮肤自带真实物理投影与焦散，直通主缓冲零离屏、零每帧 3-Pass 高斯模糊！
+            if !expanded && is_baked_theme(preset) {
+                pbr_cache.invalidate();
+                gpu_shadow.release_offscreen();
+                if let Some(shell_bmp) = baked_cache.get_or_load(ctx, preset) {
+                    let params = IslandRenderParams {
+                        canvas_w: cw,
+                        canvas_h: ch,
+                        expanded: false,
+                        active_tab: self.active_tab,
+                        notify_privacy_mode: self.cfg.notify_privacy_mode,
+                        preset,
+                        palette: &pal,
+                        warn_c: self.cfg.warn_temp_c,
+                        crit_c: self.cfg.crit_temp_c,
+                        metrics: &self.latest_metrics,
+                        audio: &self.latest_audio,
+                        album_cover: cover_ref,
+                        walnut_wood: wood_ref,
+                        pbr_shell: None,
+                        album_accent: self.album_accent,
+                        notification: note_ref,
+                        proc_net: proc_snap,
+                    };
+                    next_hits = draw_baked_island(ctx, &self.fonts, &self.strokes, shell_bmp, &params);
+                    return;
+                }
+            }
+
+            if !is_baked_theme(preset) {
+                baked_cache.invalidate();
+            }
             let body = body_rect_in_canvas(cw, ch);
             let pbr_bmp = if !expanded {
                 pbr_cache.get_or_render(ctx, preset, cw, ch, body, shell_mode, false)
@@ -202,28 +249,26 @@ impl AppState {
         if self.shared.recreate_device().is_ok() {
             let _ = self.island_win.recreate_surface(&self.shared);
             self.album_cover = None;
+            self.baked_cache.invalidate();
             self.pbr_cache.invalidate();
-            self.gpu_shadow = crate::render::gpu_shadow::GpuShadowLayer::new(
-                self.island_win.surface.d2d_context(),
-            );
-            self.walnut_wood = crate::render::primitives::walnut_craft::decode_walnut_bitmap(
-                self.island_win.surface.d2d_context(),
-            );
+            self.gpu_shadow = crate::render::gpu_shadow::GpuShadowLayer::new();
+            self.walnut_wood = None;
             self.render_island();
         }
     }
 }
 
 fn shadow_spec_for(preset: ThemePreset, pal: &ThemePalette, mode: ShellVisualMode) -> ShadowSpec {
+    // 遵循克制工业美学：通知态彻底取消整机廉价外发光晕，仅由左侧光学宝石核心响应状态
     let ambient_glow = match mode {
-        ShellVisualMode::NotifyWeChat => Some((Rgba::from_rgb(36, 196, 114, 0.34), 11.0)),
-        ShellVisualMode::NotifySystem => Some((Rgba::from_rgb(76, 154, 246, 0.32), 11.0)),
-        ShellVisualMode::NotifyPrivacy => None,
+        ShellVisualMode::NotifyWeChat
+        | ShellVisualMode::NotifySystem
+        | ShellVisualMode::NotifyPrivacy => None,
         ShellVisualMode::Compact => match preset {
-            ThemePreset::MechaAmber => Some((Rgba::from_rgb(252, 174, 72, 0.42), 11.0)),
-            ThemePreset::LiquidSplit => Some((Rgba::from_rgb(86, 176, 255, 0.36), 11.0)),
-            ThemePreset::VacuumTube => Some((Rgba::from_rgb(232, 92, 186, 0.36), 12.0)),
-            ThemePreset::EmeraldCrystal => Some((Rgba::from_rgb(56, 224, 168, 0.34), 11.0)),
+            ThemePreset::MechaAmber => Some((Rgba::from_rgb(252, 174, 72, 0.38), 10.0)),
+            ThemePreset::LiquidSplit => Some((Rgba::from_rgb(86, 176, 255, 0.32), 10.0)),
+            ThemePreset::VacuumTube => Some((Rgba::from_rgb(232, 92, 186, 0.32), 11.0)),
+            ThemePreset::EmeraldCrystal => Some((Rgba::from_rgb(56, 224, 168, 0.30), 10.0)),
             _ => None,
         },
     };

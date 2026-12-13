@@ -29,11 +29,13 @@ use windows::Win32::Graphics::Dxgi::Common::{
     DXGI_ALPHA_MODE_PREMULTIPLIED, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC,
 };
 use windows::Win32::Graphics::Dxgi::{
-    CreateDXGIFactory2, IDXGIDevice, IDXGIFactory2, IDXGISurface, IDXGISwapChain1,
+    CreateDXGIFactory2, IDXGIDevice, IDXGIDevice3, IDXGIFactory2, IDXGISurface, IDXGISwapChain1,
     DXGI_CREATE_FACTORY_FLAGS, DXGI_PRESENT, DXGI_SCALING_STRETCH,
     DXGI_SWAP_CHAIN_DESC1, DXGI_SWAP_CHAIN_FLAG, DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL,
     DXGI_USAGE_RENDER_TARGET_OUTPUT,
 };
+use windows::Win32::System::Memory::{SetProcessWorkingSetSizeEx, SETPROCESSWORKINGSETSIZEEX_FLAGS};
+use windows::Win32::System::Threading::GetCurrentProcess;
 
 /// 进程级共享图形核心（设备无关工厂 + 共享 D3D11/D2D/DComp 设备）
 pub struct GraphicsShared {
@@ -86,6 +88,21 @@ impl GraphicsShared {
             self.d2d_device = d2d_device;
             self.dcomp_device = dcomp_device;
             Ok(())
+        }
+    }
+
+    /// 主动通知 DXGI 显卡驱动回收初始化临时显存/着色器缓存，并温和修剪冷内存页
+    pub fn trim_memory(&self) {
+        unsafe {
+            if let Ok(dxgi3) = self.d3d_device.cast::<IDXGIDevice3>() {
+                dxgi3.Trim();
+            }
+            let _ = SetProcessWorkingSetSizeEx(
+                GetCurrentProcess(),
+                usize::MAX,
+                usize::MAX,
+                SETPROCESSWORKINGSETSIZEEX_FLAGS(0),
+            );
         }
     }
 }

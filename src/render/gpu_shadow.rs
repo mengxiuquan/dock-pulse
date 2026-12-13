@@ -39,15 +39,22 @@ pub struct GpuShadowLayer {
 }
 
 impl GpuShadowLayer {
-    pub fn new(ctx: &ID2D1DeviceContext) -> Self {
-        let shadow_fx = unsafe { ctx.CreateEffect(&CLSID_D2D1Shadow).ok() };
+    /// 真正零开销构造：不在冷启动创建 CLSID_D2D1Shadow，防止无谓触发 GPU 着色器编译器加载占内存
+    pub fn new() -> Self {
         Self {
             offscreen: None,
-            shadow_fx,
+            shadow_fx: None,
             cached_w: 0,
             cached_h: 0,
             cached_dpi: 96.0,
         }
+    }
+
+    /// 切回高精烘焙直通皮肤时主动释放离屏 GPU 位图，确保零多余显存驻留
+    pub fn release_offscreen(&mut self) {
+        self.offscreen = None;
+        self.cached_w = 0;
+        self.cached_h = 0;
     }
 
     /// 先将完整拟物实体绘制到离屏 GPU 位图，再由 GPU Shadow Shader 自动生成双层物理级高斯定向阴影并合成输出
@@ -84,9 +91,12 @@ impl GpuShadowLayer {
             ctx.Clear(Some(&D2D1_COLOR_F { r: 0.0, g: 0.0, b: 0.0, a: 0.0 }));
             draw_entity(ctx);
 
-            // 2. 切回主窗口后缓冲，叠加 GPU 硬件物理高斯辉光 + 双层物理定向阴影 + 实体本体
+            // 2. 切回主窗口后缓冲，按需懒创建 GPU 阴影着色器并合成输出
             ctx.SetTarget(&prev_target);
 
+            if self.shadow_fx.is_none() {
+                self.shadow_fx = ctx.CreateEffect(&CLSID_D2D1Shadow).ok();
+            }
             if let Some(ref fx) = self.shadow_fx {
                 fx.SetInput(0, off, true);
 

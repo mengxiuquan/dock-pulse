@@ -168,17 +168,19 @@ impl ThemePreset {
     }
 
     /// 每款物理拟物器物的专属黄金纵横比本体尺寸 (width, height) DIP
+    /// 注：7 款高精烘焙皮肤按权威设计画布 × 0.90 减去透明留白边距，确保窗口画布与设计稿 1:1 同比例零拉伸！
     pub fn compact_body_size(self) -> (f32, f32) {
         match self {
-            Self::AmberDrop => (448.0, 96.0),        // 4.6:1 丰满吹制玻璃葫芦（1:1 对标摄影原图比例）
-            Self::CrescentGlass => (508.0, 88.0),    // 优雅上扬大弯月新月弧
-            Self::SwissHorology => (508.0, 76.0),    // 豪华银金巴洛克制表壳
-            Self::LabAcrylic => (496.0, 74.0),       // CNC 铝座 + 阶梯厚亚克力
-            Self::FlipClock => (504.0, 72.0),        // CNC 拉丝铝机械翻页表
+            Self::AmberDrop => (460.0, 108.0),       // 564×162 * 0.90 = 508×146 画布
+            Self::FlipClock => (463.0, 101.0),       // 568×154 * 0.90 = 511×139 画布
+            Self::LabAcrylic => (456.0, 101.0),      // 560×154 * 0.90 = 504×139 画布
+            Self::OpticalGlass => (456.0, 102.0),    // 560×156 * 0.90 = 504×140 画布
+            Self::MechaFrost => (474.0, 102.0),      // 580×156 * 0.90 = 522×140 画布
+            Self::MechaAmber => (474.0, 90.0),       // 580×142 * 0.90 = 522×128 画布
+            Self::CrescentGlass => (456.0, 115.0),   // 560×170 * 0.90 = 504×153 画布
+            Self::SwissHorology => (508.0, 76.0),
             Self::WedgwoodPorcelain => (504.0, 72.0),
             Self::EmeraldCrystal => (500.0, 72.0),
-            Self::MechaFrost => (500.0, 70.0),
-            Self::OpticalGlass => (498.0, 68.0),
             Self::LiquidSplit => (504.0, 68.0),
             _ => (498.0, 66.0),
         }

@@ -1,0 +1,95 @@
+/* ==========================================================================
+   实体器物 SVG 容器、物理微动效、等宽数字与按键压感样式
+   ========================================================================== */
+
+.object-mount {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+}
+
+.object-mount svg {
+  display: block;
+  overflow: visible;
+}
+
+/* 等宽防抖数字与精细字体 */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.hud-label {
+  font-family: "Inter", "Noto Sans SC", system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.hud-value {
+  font-family: "Inter", "Segoe UI Variable Display", "Noto Sans SC", system-ui, sans-serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-flip-value {
+  font-family: "Inter", "Segoe UI Variable Display", system-ui, sans-serif;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.hud-cn-title {
+  font-family: "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  font-weight: 600;
+}
+
+.hud-cn-body {
+  font-family: "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  font-weight: 400;
+}
+
+/* 器物内部物理可点击触发区（查看键 / 展开耳） */
+.hud-hit {
+  cursor: pointer;
+  transition: opacity 140ms ease, transform 120ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hud-hit:hover {
+  filter: brightness(1.06);
+}
+
+.hud-hit:active {
+  transform: scale(0.96);
+}
+
+/* 实时声波平滑微动（极克制，符合音频律动而非机械闪烁） */
+.eq-bar {
+  transition: height 180ms cubic-bezier(0.22, 1, 0.36, 1), y 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 点击“查看”键后在展台角落给出的轻量反馈胶囊 */
+.stage-toast {
+  position: absolute;
+  bottom: 14px;
+  right: 18px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background-color: rgba(24, 24, 27, 0.84);
+  color: #f4f4f5;
+  font-size: 12px;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.stage-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
