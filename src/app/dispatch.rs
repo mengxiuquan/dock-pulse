@@ -10,29 +10,33 @@ use windows::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 use super::messages::{TIMER_ANIM_ID, TIMER_NOTIFY_EXPIRE_ID};
 use super::state::AppState;
 use crate::core::wic_decode;
+use crate::render::gpu_shadow::ShadowSpec;
 use crate::render::layouts::{draw_unified_island, IslandRenderParams};
 use crate::render::primitives::color_extract::extract_accent_color;
 use crate::theme::metrics::{
-    PILL_COMPACT_H, PILL_COMPACT_W, PILL_EXPANDED_H, PILL_EXPANDED_W, PILL_MUSIC_H, PILL_MUSIC_W,
-    PILL_NOTIFY_H, PILL_NOTIFY_W,
+    body_rect_in_canvas, PILL_EXPANDED_H, PILL_EXPANDED_W, PILL_NOTIFY_H, PILL_NOTIFY_W,
 };
-use crate::theme::palette::ThemePalette;
+use crate::theme::palette::{Rgba, ThemePalette};
+use crate::theme::ThemePreset;
 
 impl AppState {
-    /// 计算灵动岛当前应达成的目标本体 DIP 尺寸
+    /// 计算灵动岛当前应达成的目标本体 DIP 尺寸（按每款皮肤专属黄金纵横比弹性形变！）
     pub fn desired_body_size(&self) -> (f32, f32) {
         if self.active_notification.is_some() {
             (PILL_NOTIFY_W, PILL_NOTIFY_H)
         } else if self.expanded {
             (PILL_EXPANDED_W, PILL_EXPANDED_H)
-        } else if self.cfg.enable_audio_wave
-            && (self.latest_audio.is_audible
-                || self.latest_audio.title_len > 0
-                || self.album_cover.is_some())
-        {
-            (PILL_MUSIC_W, PILL_MUSIC_H)
         } else {
-            (PILL_COMPACT_W, PILL_COMPACT_H)
+            let (bw, bh) = self.cfg.theme.compact_body_size();
+            if self.cfg.enable_audio_wave
+                && (self.latest_audio.is_audible
+                    || self.latest_audio.title_len > 0
+                    || self.album_cover.is_some())
+            {
+                (bw + 16.0, bh)
+            } else {
+                (bw, bh)
+            }
         }
     }
 
@@ -131,7 +135,7 @@ impl AppState {
         self.sync_anim_timer();
     }
 
-    /// 执行单帧一体化高奢灵动岛 Direct2D 绘制并处理设备重置恢复
+    /// 执行单帧一体化高奢灵动岛 3D PBR + GPU 真实高斯阴影渲染并处理设备重置恢复
     pub fn render_island(&mut self) {
         let pal = ThemePalette::for_preset(self.cfg.theme);
         let mut next_hits = self.hits;
@@ -139,15 +143,26 @@ impl AppState {
         let wood_ref = self.walnut_wood.as_ref();
         let note_ref = self.active_notification.as_ref();
         let proc_snap = self.proc_net.snapshot();
+        let preset = self.cfg.theme;
+        let expanded = self.expanded;
+        let pbr_cache = &mut self.pbr_cache;
+        let gpu_shadow = &mut self.gpu_shadow;
 
+        let shadow_spec = shadow_spec_for(preset, &pal);
         let need_recreate = self.island_win.surface.draw_frame(&self.shared, |ctx, cw, ch| {
+            let body = body_rect_in_canvas(cw, ch);
+            let pbr_bmp = if note_ref.is_none() && !expanded {
+                pbr_cache.get_or_render(ctx, preset, cw, ch, body, false)
+            } else {
+                None
+            };
             let params = IslandRenderParams {
                 canvas_w: cw,
                 canvas_h: ch,
-                expanded: self.expanded,
+                expanded,
                 active_tab: self.active_tab,
                 notify_privacy_mode: self.cfg.notify_privacy_mode,
-                preset: self.cfg.theme,
+                preset,
                 palette: &pal,
                 warn_c: self.cfg.warn_temp_c,
                 crit_c: self.cfg.crit_temp_c,
@@ -155,17 +170,20 @@ impl AppState {
                 audio: &self.latest_audio,
                 album_cover: cover_ref,
                 walnut_wood: wood_ref,
+                pbr_shell: pbr_bmp,
                 album_accent: self.album_accent,
                 notification: note_ref,
                 proc_net: proc_snap,
             };
-            next_hits = draw_unified_island(
-                ctx,
-                &self.shared.d2d_factory,
-                &self.fonts,
-                &self.strokes,
-                &params,
-            );
+            gpu_shadow.render_with_gpu_shadow(ctx, shadow_spec, |off_ctx| {
+                next_hits = draw_unified_island(
+                    off_ctx,
+                    &self.shared.d2d_factory,
+                    &self.fonts,
+                    &self.strokes,
+                    &params,
+                );
+            });
         });
 
         self.hits = next_hits;
@@ -178,10 +196,31 @@ impl AppState {
         if self.shared.recreate_device().is_ok() {
             let _ = self.island_win.recreate_surface(&self.shared);
             self.album_cover = None;
+            self.pbr_cache.invalidate();
+            self.gpu_shadow = crate::render::gpu_shadow::GpuShadowLayer::new(
+                self.island_win.surface.d2d_context(),
+            );
             self.walnut_wood = crate::render::primitives::walnut_craft::decode_walnut_bitmap(
                 self.island_win.surface.d2d_context(),
             );
             self.render_island();
         }
+    }
+}
+
+fn shadow_spec_for(preset: ThemePreset, pal: &ThemePalette) -> ShadowSpec {
+    let ambient_glow = match preset {
+        ThemePreset::MechaAmber => Some((Rgba::from_rgb(252, 174, 72, 0.42), 11.0)),
+        ThemePreset::LiquidSplit => Some((Rgba::from_rgb(86, 176, 255, 0.36), 11.0)),
+        ThemePreset::VacuumTube => Some((Rgba::from_rgb(232, 92, 186, 0.36), 12.0)),
+        ThemePreset::EmeraldCrystal => Some((Rgba::from_rgb(56, 224, 168, 0.34), 11.0)),
+        _ => None,
+    };
+    ShadowSpec {
+        color: pal.shadow_color,
+        contact_alpha: if preset.prefers_dark_chrome() { 0.62 } else { 0.46 },
+        cast_alpha: if preset.prefers_dark_chrome() { 0.48 } else { 0.36 },
+        spread_scale: 1.0,
+        ambient_glow,
     }
 }

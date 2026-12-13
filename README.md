@@ -4,14 +4,14 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#系统要求与下载)
-[![Size](https://img.shields.io/badge/Portable%20EXE-~600%20KB-10B981.svg)](#性能与体积指标)
-[![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20Direct2D%201.1-orange.svg)](#从源码构建与打包)
+[![Size](https://img.shields.io/badge/Portable%20EXE-~651%20KB-10B981.svg)](#性能与体积指标)
+[![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%203D%20SDF%20PBR%20%2B%20Direct2D-orange.svg)](#从源码构建与打包)
 
-纯原生 **Rust + Win32 + Direct3D 11 + Direct2D 1.1 / DirectWrite + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**，内置 **15 款实体器物与极致物理拟物光影主题 + 动态精密微仪表（机械双叶翻页窗 / 开放 C 形刻度弧 / 实时温度可动指针与游标尺 / 玻璃焦散 / LED 点阵 / 双向并发网速）**，单个绿色便携 `.exe` 体积仅 **~600 KB**，稳态 CPU 占用 **0.00% ~ 0.05%**。
+纯原生 **Rust + Win32 + Direct3D 11 + 自研 3D SDF 物理光追材质引擎 + Direct2D 1.1 硬件 GPU 高斯阴影 (`CLSID_D2D1Shadow`) + DirectComposition + WASAPI Loopback + SMTC** 构建，**零浏览器内核、零 GC、静态链接 CRT（无需安装 VC++ 运行库）**。内置 **15 款 3D 物理拟物实体雕塑皮肤（真实摄影棚 HDRI 软箱反射 / GGX 各向异性拉丝金属 / Beer-Lambert 吹制玻璃菲涅耳折射 / 3D 球透镜折射 / 专属黄金纵横比）**，切皮肤毫秒级缓存位图，稳态 CPU 占用 **0.00% ~ 0.05%**，单个绿色便携 `.exe` 体积仅 **~651 KB**。
 
 ---
 
-## 15 款实体器物与极致拟物风格实机大阅兵（100% 原生 Direct2D 实时渲染）
+## 15 款 3D 物理光追拟物雕塑皮肤实机大阅兵（100% 原生实时渲染）
 
 | 1. 黑钛机甲 · 琥珀仪表（默认） | 2. 液态水银 · 悬浮分体 |
 | :---: | :---: |
@@ -146,7 +146,7 @@ crit_temp_c = 80.0        # 严重高温珊瑚红预警阈值（°C）
 
 | 指标 | 实测结果 | 实现保障 |
 | --- | --- | --- |
-| **单文件体积** | **~600 KB** | 包含 15 款物理拟物与器物引擎 + 真木纹理，保持 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
+| **单文件体积** | **~651 KB** | 包含完整 3D SDF 物理光追引擎 + 15 款雕塑皮肤 + 真木纹理，保持 `opt-level = "z"` + `lto = "fat"` + `strip = true` |
 | **稳态 CPU 占用** | **0.00% ~ 0.05%** | 渲染热路径零堆分配（栈上 UTF-16 格式化）；静默主题自动销毁动画计时器；锁屏/息屏自动挂起采集与渲染 |
 | **句柄稳定性** | **无递增泄漏** | 全链路 Win32 / COM RAII 自动管理，按需启停 ETW 与通知钩子 |
 | **DPI 适配** | **100% ~ 250% 锐利** | 编译期嵌入 `PerMonitorV2` 清单 + 全矢量 Direct2D 1.1 / DirectWrite 渲染 |

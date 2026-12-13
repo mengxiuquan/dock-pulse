@@ -84,9 +84,9 @@ impl ThemePalette {
             divider: Rgba::from_rgb(138, 144, 152, 0.42),
             track_bg: Rgba::from_rgb(96, 102, 110, 0.36),
 
-            text_primary: Rgba::from_rgb(28, 32, 38, 0.98),        // 面板金属字
+            text_primary: Rgba::from_rgb(24, 28, 34, 0.98),        // 面板金属字
             text_secondary: Rgba::from_rgb(136, 184, 232, 0.98),   // 机械窗冰蓝 ↑
-            text_muted: Rgba::from_rgb(92, 98, 106, 0.94),
+            text_muted: Rgba::from_rgb(44, 48, 56, 0.96),          // 拉丝铝蚀刻深石墨标签
 
             accent: Rgba::from_rgb(242, 166, 86, 1.0),             // 暖钨丝刻度光
             accent_soft: Rgba::from_rgb(242, 166, 86, 0.20),

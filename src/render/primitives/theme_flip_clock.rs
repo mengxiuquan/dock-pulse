@@ -93,54 +93,55 @@ pub fn draw_flip_clock_compact_strip(
     hits: &mut IslandHitZones,
 ) {
     let h = body.bottom - body.top;
+    let hy = h * 0.5;
     let mid_y = (body.top + body.bottom) * 0.5;
     let mx = (body.left + body.right) * 0.5;
 
-    // 1. 左端滚花表圈内的深邃红宝石光学镜头（播歌切专辑封面）
-    let bezel_cx = body.left + 23.0;
-    let gem_r = (h * 0.27).clamp(11.0, 13.0);
+    // 1. 左端滚花表圈内的深邃红宝石光学镜头（常驻态已由 3D 光追高精渲染，播歌切专辑封面）
+    let bezel_cx = body.left + hy;
+    let gem_r = (hy * 0.48).clamp(13.0, 17.0);
     let core_r = D2D_RECT_F { left: bezel_cx - gem_r, top: mid_y - gem_r, right: bezel_cx + gem_r, bottom: mid_y + gem_r };
     if p.audio.is_audible && p.album_cover.is_some() {
         if let Some(bmp) = p.album_cover {
             draw_rounded_bitmap(ctx, bmp, core_r, gem_r, p.palette.border_bottom);
         }
-    } else {
+    } else if p.pbr_shell.is_none() {
         draw_ruby_camera_eye(ctx, bezel_cx, mid_y, gem_r, p.metrics.pulse_tick);
     }
     hits.play_pause_rect = core_r;
 
     // 2. 底边正中金属小下巴内的展开箭头
-    draw_chevron(ctx, strokes, mx, body.bottom + 4.5, 3.2, true, p.palette.text_primary.with_alpha(0.80));
-    hits.expand_toggle_rect = D2D_RECT_F { left: mx - 38.0, top: body.bottom - 2.0, right: mx + 38.0, bottom: body.bottom + 14.0 };
+    draw_chevron(ctx, strokes, mx, body.bottom + 5.5, 3.4, true, p.palette.text_primary.with_alpha(0.80));
+    hits.expand_toggle_rect = D2D_RECT_F { left: mx - 42.0, top: body.bottom - 2.0, right: mx + 42.0, bottom: body.bottom + 15.0 };
 
     // 3. 右端玻璃罩暖钨丝电子管声波窗
-    let eq_box = D2D_RECT_F { left: body.right - 62.0, top: body.top + 8.0, right: body.right - 14.0, bottom: body.bottom - 8.0 };
+    let eq_box = D2D_RECT_F { left: body.right - 72.0, top: mid_y - 21.0, right: body.right - 18.0, bottom: mid_y + 21.0 };
     draw_recessed_cavity(
         ctx,
         eq_box,
-        4.5,
-        Rgba::from_rgb(20, 22, 26, 0.98),
-        Rgba::from_rgb(36, 38, 42, 0.98),
-        Rgba::from_rgb(10, 10, 12, 0.90),
-        Rgba::from_rgb(255, 255, 255, 0.86),
+        5.0,
+        Rgba::from_rgb(18, 20, 24, 0.99),
+        Rgba::from_rgb(34, 36, 40, 0.99),
+        Rgba::from_rgb(6, 8, 10, 0.94),
+        Rgba::from_rgb(255, 255, 255, 0.88),
     );
-    draw_tungsten_eq(ctx, strokes, D2D_RECT_F { left: eq_box.left + 5.0, top: eq_box.top + 5.0, right: eq_box.right - 5.0, bottom: eq_box.bottom - 5.0 }, p.audio, p.palette);
+    draw_tungsten_eq(ctx, strokes, D2D_RECT_F { left: eq_box.left + 6.0, top: eq_box.top + 6.0, right: eq_box.right - 6.0, bottom: eq_box.bottom - 6.0 }, p.audio, p.palette);
     // 玻璃罩 45° 斜向透明镜面反光带
-    if let Some(glare) = solid_brush(ctx, Rgba::from_rgb(255, 255, 255, 0.11)) {
+    if let Some(glare) = solid_brush(ctx, Rgba::from_rgb(255, 255, 255, 0.12)) {
         unsafe {
             ctx.DrawLine(
-                D2D_POINT_2F { x: eq_box.left + 6.0, y: eq_box.bottom - 3.0 },
-                D2D_POINT_2F { x: eq_box.right - 14.0, y: eq_box.top + 3.0 },
+                D2D_POINT_2F { x: eq_box.left + 7.0, y: eq_box.bottom - 4.0 },
+                D2D_POINT_2F { x: eq_box.right - 16.0, y: eq_box.top + 4.0 },
                 &glare,
-                6.5,
+                7.5,
                 None,
             );
         }
     }
 
-    // 4. 中部 4 组机械翻页视窗（CPU / GPU / SSD 三个经典折页黑窗 + NET 双联小黑窗）
-    let x_start = body.left + 58.0;
-    let x_end = body.right - 80.0;
+    // 4. 中部 4 组宽大机械翻页视窗（围绕 mid_y 舒展排布）
+    let x_start = body.left + hy * 2.0 + 18.0;
+    let x_end = body.right - 92.0;
     let span = (x_end - x_start).max(240.0);
     let w_cpu = span * 0.23;
     let w_gpu = span * 0.245;
@@ -148,12 +149,12 @@ pub fn draw_flip_clock_compact_strip(
 
     let m = p.metrics;
     let mut buf = StackUtf16::<16>::new();
-    let lbl_t = body.top + 3.5;
-    let lbl_b = body.top + 13.5;
-    let win_t = body.top + 14.0;
-    let win_b = body.bottom - 6.0;
-    let div_t = body.top + 7.0;
-    let div_b = body.bottom - 7.0;
+    let lbl_t = mid_y - 26.0;
+    let lbl_b = mid_y - 15.0;
+    let win_t = mid_y - 14.0;
+    let win_b = mid_y + 23.0;
+    let div_t = mid_y - 22.0;
+    let div_b = mid_y + 22.0;
 
     // 4.1 CPU 翻页窗
     let x0 = x_start;

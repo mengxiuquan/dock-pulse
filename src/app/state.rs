@@ -17,7 +17,9 @@ use crate::notify::listener::NotificationListener;
 use crate::notify::shell_hook::ShellHookGuard;
 use crate::notify::IslandNotification;
 use crate::render::device::GraphicsShared;
+use crate::render::gpu_shadow::GpuShadowLayer;
 use crate::render::layouts::{IslandHitZones, IslandTab};
+use crate::render::pbr::PbrShellCache;
 use crate::render::primitives::walnut_craft::decode_walnut_bitmap;
 use crate::render::resources::SharedStrokes;
 use crate::render::text::FontKit;
@@ -25,8 +27,7 @@ use crate::sensors::proc_net::ProcessNetMonitor;
 use crate::sensors::snapshot::MetricsSnapshot;
 use crate::sensors::worker::SensorWorker;
 use crate::theme::metrics::{
-    canvas_size_for_body, DEFAULT_TOP_MARGIN_DIP, PILL_COMPACT_H, PILL_COMPACT_W,
-    SHADOW_PAD_BOTTOM, SHADOW_PAD_TOP, SHADOW_PAD_X,
+    canvas_size_for_body, DEFAULT_TOP_MARGIN_DIP, SHADOW_PAD_BOTTOM, SHADOW_PAD_TOP, SHADOW_PAD_X,
 };
 use crate::theme::palette::Rgba;
 use crate::window::dpi::{dip_to_phys, monitor_work_area_for_window, primary_work_area, window_dpi};
@@ -40,8 +41,10 @@ pub struct AppState {
     pub fonts: FontKit,
     pub strokes: SharedStrokes,
 
-    /// 唯一一体化高奢灵动岛窗体
+    /// 唯一一体化高奢灵动岛窗体与 3D 物理光追缓存/GPU 硬件阴影管线
     pub island_win: FloatingWindow,
+    pub pbr_cache: PbrShellCache,
+    pub gpu_shadow: GpuShadowLayer,
     pub album_cover: Option<ID2D1Bitmap>,
     pub walnut_wood: Option<ID2D1Bitmap>,
     pub album_accent: Option<Rgba>,
@@ -82,7 +85,8 @@ impl AppState {
         let strokes = SharedStrokes::new(&shared.d2d_factory)?;
         let dark = cfg.theme.prefers_dark_chrome();
 
-        let (init_cw, init_ch) = canvas_size_for_body(PILL_COMPACT_W, PILL_COMPACT_H);
+        let (init_bw, init_bh) = cfg.theme.compact_body_size();
+        let (init_cw, init_ch) = canvas_size_for_body(init_bw, init_bh);
         let work = primary_work_area();
         let rough_x = (work.left + work.right) / 2 - (init_cw as i32) / 2;
 
@@ -101,6 +105,8 @@ impl AppState {
         )?;
 
         let walnut_wood = decode_walnut_bitmap(island_win.surface.d2d_context());
+        let gpu_shadow = GpuShadowLayer::new(island_win.surface.d2d_context());
+        let pbr_cache = PbrShellCache::new();
 
         let tray = TrayHost::new(island_win.hwnd, WM_APP_TRAY);
         let hotkeys = HotkeyGuard::register(island_win.hwnd);
@@ -121,6 +127,8 @@ impl AppState {
             fonts,
             strokes,
             island_win,
+            pbr_cache,
+            gpu_shadow,
             album_cover: None,
             walnut_wood,
             album_accent: None,
@@ -138,13 +146,13 @@ impl AppState {
             scheduler: FrameScheduler::new(),
             expanded: false,
             active_tab: IslandTab::Network,
-            body_w: Spring1D::island(PILL_COMPACT_W),
-            body_h: Spring1D::island(PILL_COMPACT_H),
+            body_w: Spring1D::island(init_bw),
+            body_h: Spring1D::island(init_bh),
             session_suspended: false,
             menu_open: false,
             hits: IslandHitZones::default(),
         };
-        app.apply_anchor_bounds(PILL_COMPACT_W, PILL_COMPACT_H);
+        app.apply_anchor_bounds(init_bw, init_bh);
         Ok(app)
     }
 

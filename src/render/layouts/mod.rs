@@ -6,7 +6,8 @@ pub mod unified_island;
 
 use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 use windows::Win32::Graphics::Direct2D::{
-    ID2D1Bitmap, ID2D1DeviceContext, ID2D1Factory1, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
+    ID2D1Bitmap, ID2D1DeviceContext, ID2D1Factory1, ID2D1RenderTarget,
+    D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR,
 };
 
 use crate::audio::AudioSnapshot;
@@ -72,6 +73,8 @@ pub struct IslandRenderParams<'a> {
     pub audio: &'a AudioSnapshot,
     pub album_cover: Option<&'a ID2D1Bitmap>,
     pub walnut_wood: Option<&'a ID2D1Bitmap>,
+    /// 3D SDF 物理光追预渲染拟物外壳位图（常驻态 1:1 零开销绘制）
+    pub pbr_shell: Option<&'a ID2D1Bitmap>,
     pub album_accent: Option<Rgba>,
     pub notification: Option<&'a IslandNotification>,
     pub proc_net: &'a ProcessNetSnapshot,
@@ -100,26 +103,40 @@ pub fn draw_unified_island(
         }
     });
 
-    // 1. 按当前主题流派绘制专属实体器物外壳（15 套完全独立的物理工艺与光影结构）
-    match p.preset {
-        ThemePreset::MechaAmber => draw_mecha_amber_shell(ctx, factory, body, p.palette),
-        ThemePreset::LiquidSplit => draw_liquid_split_shell(ctx, factory, body, p.palette),
-        ThemePreset::VacuumTube => draw_vacuum_tube_shell(ctx, body, p.palette),
-        ThemePreset::EmeraldCrystal => draw_emerald_crystal_shell(ctx, factory, body, p.palette),
-        ThemePreset::BraunCeramic => draw_braun_ceramic_shell(ctx, body, radius, p.palette),
-        ThemePreset::SwissHorology => draw_swiss_horology_shell(ctx, body, radius, p.palette),
-        ThemePreset::WedgwoodPorcelain => draw_wedgwood_shell(ctx, body, radius, p.palette),
-        ThemePreset::TravertineVilla => draw_travertine_villa_shell(ctx, body, radius, p.palette),
-        ThemePreset::EuropeanWalnut => {
-            let wr = if body_h <= 52.0 { body_h * 0.46 } else { 18.0 };
-            draw_walnut_shell(ctx, body, wr, p.walnut_wood, p.palette, notify_glow);
+    // 1. 优先 1:1 绘制 3D SDF 物理光追缓存底座（常驻态全部 15 款均为真实 3D 材质光影雕塑！）
+    if let Some(pbr_bmp) = p.pbr_shell {
+        let full = D2D_RECT_F { left: 0.0, top: 0.0, right: p.canvas_w, bottom: p.canvas_h };
+        unsafe {
+            ID2D1RenderTarget::DrawBitmap(
+                ctx,
+                pbr_bmp,
+                Some(&full),
+                1.0,
+                D2D1_BITMAP_INTERPOLATION_MODE_LINEAR,
+                None,
+            );
         }
-        ThemePreset::OpticalGlass => draw_optical_glass_shell(ctx, body, radius, p.palette),
-        ThemePreset::MechaFrost => draw_mecha_frost_shell(ctx, factory, body, p.palette),
-        ThemePreset::LabAcrylic => draw_lab_acrylic_shell(ctx, factory, body, p.palette),
-        ThemePreset::AmberDrop => draw_amber_drop_shell(ctx, factory, body, p.palette),
-        ThemePreset::FlipClock => draw_flip_clock_shell(ctx, factory, body, p.palette),
-        ThemePreset::CrescentGlass => draw_crescent_glass_shell(ctx, factory, body, p.palette),
+    } else {
+        match p.preset {
+            ThemePreset::MechaAmber => draw_mecha_amber_shell(ctx, factory, body, p.palette),
+            ThemePreset::LiquidSplit => draw_liquid_split_shell(ctx, factory, body, p.palette),
+            ThemePreset::VacuumTube => draw_vacuum_tube_shell(ctx, body, p.palette),
+            ThemePreset::EmeraldCrystal => draw_emerald_crystal_shell(ctx, factory, body, p.palette),
+            ThemePreset::BraunCeramic => draw_braun_ceramic_shell(ctx, body, radius, p.palette),
+            ThemePreset::SwissHorology => draw_swiss_horology_shell(ctx, body, radius, p.palette),
+            ThemePreset::WedgwoodPorcelain => draw_wedgwood_shell(ctx, body, radius, p.palette),
+            ThemePreset::TravertineVilla => draw_travertine_villa_shell(ctx, body, radius, p.palette),
+            ThemePreset::EuropeanWalnut => {
+                let wr = if body_h <= 72.0 { body_h * 0.46 } else { 18.0 };
+                draw_walnut_shell(ctx, body, wr, p.walnut_wood, p.palette, notify_glow);
+            }
+            ThemePreset::OpticalGlass => draw_optical_glass_shell(ctx, body, radius, p.palette),
+            ThemePreset::MechaFrost => draw_mecha_frost_shell(ctx, factory, body, p.palette),
+            ThemePreset::LabAcrylic => draw_lab_acrylic_shell(ctx, factory, body, p.palette),
+            ThemePreset::AmberDrop => draw_amber_drop_shell(ctx, factory, body, p.palette),
+            ThemePreset::FlipClock => draw_flip_clock_shell(ctx, factory, body, p.palette),
+            ThemePreset::CrescentGlass => draw_crescent_glass_shell(ctx, factory, body, p.palette),
+        }
     }
 
     // 2. 用安全裁剪矩形绘制内部精密微仪表 / 通知横幅 / 展开控制台（带底部独立展开耳/下巴/水滴坠的主题放宽下边距）

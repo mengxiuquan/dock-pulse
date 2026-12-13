@@ -85,7 +85,7 @@ pub fn draw_compact_strip(
         if let Some(bmp) = p.album_cover {
             draw_rounded_bitmap(ctx, bmp, core_r, 8.0, p.palette.border_top.with_alpha(0.45));
         }
-    } else {
+    } else if !p.preset.has_pbr_left_lens() || p.pbr_shell.is_none() {
         draw_theme_core_badge(ctx, core_r, p.preset, p.metrics.pulse_tick, p.palette);
     }
     hits.play_pause_rect = core_r;
@@ -119,20 +119,20 @@ pub fn draw_compact_strip(
 
     // 3. 中部 4 组精密微仪表区（依据外壳特性微调左右留白）
     let metrics_left = if p.preset == ThemePreset::LiquidSplit {
-        body.left + (h - 4.0) + 18.0
+        body.left + h * 0.88 + 20.0
     } else if p.preset == ThemePreset::MechaAmber {
-        body.left + 58.0
-    } else if p.preset == ThemePreset::BraunCeramic {
-        core_r.right + 16.0
+        body.left + 72.0
+    } else if p.preset == ThemePreset::BraunCeramic || p.preset == ThemePreset::SwissHorology || p.preset == ThemePreset::WedgwoodPorcelain {
+        body.left + h * 0.94 + 12.0
     } else {
-        core_r.right + 10.0
+        core_r.right + 12.0
     };
     let metrics_right = if p.preset == ThemePreset::LiquidSplit {
-        body.right - 92.0
+        body.right - 102.0
     } else if p.preset == ThemePreset::MechaAmber {
-        body.right - 82.0
+        body.right - 94.0
     } else {
-        draw_v_divider(ctx, wave_rect.left - 7.0, body.top + 11.0, body.bottom - 11.0, p.palette.divider);
+        draw_v_divider(ctx, wave_rect.left - 7.0, mid_y - 14.0, mid_y + 14.0, p.palette.divider);
         wave_rect.left - 11.0
     };
 
@@ -191,7 +191,7 @@ pub fn draw_compact_strip(
     hits.net_rect = D2D_RECT_F { left: x3, top: body.top, right: x3 + col_net, bottom: body.bottom };
 }
 
-/// 绘制微仪表单元格上半部「标签 + 等宽主读数」，并返回下半部微仪表绘制矩形
+/// 绘制微仪表单元格上半部「标签 + 等宽主读数」（围绕 mid_y 黄金居中），并返回下半部微仪表绘制矩形
 #[allow(clippy::too_many_arguments)]
 fn draw_gauge_cell_header(
     ctx: &ID2D1DeviceContext,
@@ -204,8 +204,9 @@ fn draw_gauge_cell_header(
     val_color: Rgba,
     palette: &ThemePalette,
 ) -> D2D_RECT_F {
-    let top_row_top = body.top + 7.5;
-    let top_row_bot = body.top + 24.5;
+    let mid_y = (body.top + body.bottom) * 0.5;
+    let top_row_top = mid_y - 16.5;
+    let top_row_bot = mid_y + 1.0;
     let lbl_r = D2D_RECT_F { left: left + 6.0, top: top_row_top + 1.0, right: left + 31.0, bottom: top_row_bot };
     let val_r = D2D_RECT_F { left: left + 30.0, top: top_row_top, right: left + width - 6.0, bottom: top_row_bot };
     fonts.draw_str(ctx, &fonts.label_xs, label, lbl_r, palette.text_muted, AlignH::Left);
@@ -213,9 +214,9 @@ fn draw_gauge_cell_header(
 
     D2D_RECT_F {
         left: left + 7.0,
-        top: body.top + 26.5,
+        top: mid_y + 3.0,
         right: left + width - 7.0,
-        bottom: body.bottom - 8.5,
+        bottom: mid_y + 16.5,
     }
 }
 

@@ -97,45 +97,47 @@ pub fn draw_optical_compact_strip(
     hits: &mut IslandHitZones,
 ) {
     let h = body.bottom - body.top;
+    let hy = h * 0.5;
     let mid_y = (body.top + body.bottom) * 0.5;
-    let lens_sz = (h - 14.0).clamp(26.0, 32.0);
+    let lens_r_val = (hy * 0.56).clamp(15.0, 21.0);
+    let lens_cx = body.left + hy + 1.5;
     let lens_r = D2D_RECT_F {
-        left: body.left + 12.0,
-        top: mid_y - lens_sz * 0.5,
-        right: body.left + 12.0 + lens_sz,
-        bottom: mid_y + lens_sz * 0.5,
+        left: lens_cx - lens_r_val,
+        top: mid_y - lens_r_val,
+        right: lens_cx + lens_r_val,
+        bottom: mid_y + lens_r_val,
     };
 
-    // 1. 左端徕卡香槟钛红宝石光学镜头（或正在播歌时的圆角专辑封套）
+    // 1. 左端徕卡香槟钛红宝石光学镜头（常驻态已由 3D 光追高精渲染，播歌时无缝切换圆角专辑封套）
     if p.audio.is_audible && p.album_cover.is_some() {
         if let Some(bmp) = p.album_cover {
-            draw_rounded_bitmap(ctx, bmp, lens_r, 8.0, p.palette.border_bottom.with_alpha(0.45));
+            draw_rounded_bitmap(ctx, bmp, lens_r, lens_r_val * 0.85, p.palette.border_bottom.with_alpha(0.45));
         }
-    } else {
+    } else if p.pbr_shell.is_none() {
         draw_optical_ruby_lens(ctx, lens_r, p.metrics.pulse_tick);
     }
     hits.play_pause_rect = lens_r;
 
     // 2. 右端固定区：6 根等距槽式声波柱 + 优雅纤细展开小箭头
     let expand_rect = D2D_RECT_F {
-        left: body.right - 34.0,
-        top: body.top + 4.0,
-        right: body.right - 14.0,
-        bottom: body.bottom - 4.0,
+        left: body.right - 38.0,
+        top: body.top + 6.0,
+        right: body.right - 16.0,
+        bottom: body.bottom - 6.0,
     };
     draw_chevron(ctx, strokes, (expand_rect.left + expand_rect.right) * 0.5, mid_y, 3.8, true, p.palette.text_primary);
     hits.expand_toggle_rect = expand_rect;
 
     let eq_rect = D2D_RECT_F {
         left: expand_rect.left - 34.0,
-        top: mid_y - 10.5,
+        top: mid_y - 12.0,
         right: expand_rect.left - 6.0,
-        bottom: mid_y + 10.5,
+        bottom: mid_y + 12.0,
     };
     draw_optical_eq_bars(ctx, strokes, eq_rect, p.audio, p.palette);
 
-    // 3. 中部 4 组极简无竖线留白微仪表（顶行标签与底边仪表水平绝对齐平）
-    let x_start = lens_r.right + 16.0;
+    // 3. 中部 4 组极简无竖线留白微仪表（全部围绕 mid_y 舒展黄金居中）
+    let x_start = lens_r.right + 18.0;
     let x_end = eq_rect.left - 14.0;
     let span = (x_end - x_start).max(240.0);
     let w_cpu = span * 0.265;
@@ -145,10 +147,10 @@ pub fn draw_optical_compact_strip(
 
     let m = p.metrics;
     let mut buf = StackUtf16::<16>::new();
-    let lbl_top = body.top + 5.5;
-    let lbl_bot = body.top + 16.0;
-    let val_top = body.top + 15.5;
-    let val_bot = body.top + 30.5;
+    let lbl_top = mid_y - 18.5;
+    let lbl_bot = mid_y - 7.5;
+    let val_top = mid_y - 7.5;
+    let val_bot = mid_y + 8.5;
 
     // 3.1 CPU：左双行文字 + 紧贴右缘的开放 C 形精细刻度弧表（优雅环抱读数）
     let x0 = x_start;
@@ -162,7 +164,7 @@ pub fn draw_optical_compact_strip(
     };
     fonts.draw_str(ctx, &fonts.label_xs, "CPU", D2D_RECT_F { left: x0, top: lbl_top, right: x0 + 40.0, bottom: lbl_bot }, p.palette.text_muted, AlignH::Left);
     fonts.draw_utf16_tnum(ctx, &fonts.value_pill, buf.as_slice(), D2D_RECT_F { left: x0, top: val_top, right: x0 + 44.0, bottom: val_bot }, cpu_col, AlignH::Left);
-    draw_optical_cpu_c_gauge(ctx, strokes, x0 + 43.0, mid_y + 0.5, 13.0, m.cpu_usage_pct / 100.0, p.palette);
+    draw_optical_cpu_c_gauge(ctx, strokes, x0 + 45.0, mid_y + 0.5, 14.5, m.cpu_usage_pct / 100.0, p.palette);
 
     // 3.2 GPU：双行温度 + 下方水平精细刻度游标尺 + 暖赤橙可动圆点
     let x1 = x0 + w_cpu + 2.0;
@@ -179,7 +181,7 @@ pub fn draw_optical_compact_strip(
     };
     fonts.draw_str(ctx, &fonts.label_xs, "GPU", D2D_RECT_F { left: x1, top: lbl_top, right: x1 + w_gpu - 8.0, bottom: lbl_bot }, p.palette.text_muted, AlignH::Left);
     fonts.draw_utf16_tnum(ctx, &fonts.value_pill, buf.as_slice(), D2D_RECT_F { left: x1, top: val_top, right: x1 + w_gpu - 8.0, bottom: val_bot }, gpu_col, AlignH::Left);
-    let gpu_slider = D2D_RECT_F { left: x1, top: body.bottom - 14.5, right: x1 + w_gpu - 16.0, bottom: body.bottom - 6.5 };
+    let gpu_slider = D2D_RECT_F { left: x1, top: mid_y + 9.0, right: x1 + w_gpu - 16.0, bottom: mid_y + 18.0 };
     draw_optical_gpu_slider(ctx, gpu_slider, m.gpu_temp_c, p.palette);
 
     // 3.3 SSD：双行吞吐 + 下方灵动实时双峰心电脉动折线
@@ -189,7 +191,7 @@ pub fn draw_optical_compact_strip(
     buf.push_rate_compact(ssd_total);
     fonts.draw_str(ctx, &fonts.label_xs, "SSD", D2D_RECT_F { left: x2, top: lbl_top, right: x2 + w_ssd - 8.0, bottom: lbl_bot }, p.palette.text_muted, AlignH::Left);
     fonts.draw_utf16_tnum(ctx, &fonts.value_pill, buf.as_slice(), D2D_RECT_F { left: x2, top: val_top, right: x2 + w_ssd - 8.0, bottom: val_bot }, p.palette.text_primary, AlignH::Left);
-    let ssd_wave = D2D_RECT_F { left: x2, top: body.bottom - 15.5, right: x2 + w_ssd - 16.0, bottom: body.bottom - 6.5 };
+    let ssd_wave = D2D_RECT_F { left: x2, top: mid_y + 8.0, right: x2 + w_ssd - 16.0, bottom: mid_y + 18.0 };
     draw_optical_ssd_wave(ctx, strokes, ssd_wave, ssd_total, m.pulse_tick, p.palette);
     hits.ssd_rect = D2D_RECT_F { left: x2 - 4.0, top: body.top, right: x2 + w_ssd - 4.0, bottom: body.bottom };
 
@@ -208,8 +210,8 @@ pub fn draw_optical_compact_strip(
     dn_buf.push_u16(b' ' as u16);
     dn_buf.push_rate_compact(m.net_down_kbps);
 
-    fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, up_buf.as_slice(), D2D_RECT_F { left: x3, top: body.top + 16.0, right: net_r, bottom: body.top + 28.5 }, p.palette.text_secondary, AlignH::Left);
-    fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, dn_buf.as_slice(), D2D_RECT_F { left: x3, top: body.top + 28.0, right: net_r, bottom: body.bottom - 4.5 }, p.palette.text_primary, AlignH::Left);
+    fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, up_buf.as_slice(), D2D_RECT_F { left: x3, top: mid_y - 6.5, right: net_r, bottom: mid_y + 6.0 }, p.palette.text_secondary, AlignH::Left);
+    fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, dn_buf.as_slice(), D2D_RECT_F { left: x3, top: mid_y + 6.0, right: net_r, bottom: mid_y + 18.5 }, p.palette.text_primary, AlignH::Left);
     hits.net_rect = D2D_RECT_F { left: x3 - 4.0, top: body.top, right: x_end, bottom: body.bottom };
 }
 

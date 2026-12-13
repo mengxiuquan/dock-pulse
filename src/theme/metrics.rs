@@ -5,18 +5,22 @@ use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 /// 边缘磁吸吸附阈值（物理像素）
 pub const EDGE_SNAP_PX: i32 = 12;
 
-/// 透明柔和立体投影四周留白（精准包裹 6 层柔和扩散投影，既立体又不占用多余点击面积）
-pub const SHADOW_PAD_X: f32 = 18.0;
-pub const SHADOW_PAD_TOP: f32 = 6.0;
-pub const SHADOW_PAD_BOTTOM: f32 = 22.0;
+/// 透明物理高斯投影四周留白（完整容纳 GPU 硬件高斯柔焦长阴影 + 悬浮展开耳，零截断）
+pub const SHADOW_PAD_X: f32 = 24.0;
+pub const SHADOW_PAD_TOP: f32 = 10.0;
+pub const SHADOW_PAD_BOTTOM: f32 = 28.0;
 
-/// 1. 极薄常驻硬件态本体尺寸（容纳微仪表 + 双行上下行并发带宽 + 器物侧翼/表框细节）
-pub const PILL_COMPACT_W: f32 = 468.0;
-pub const PILL_COMPACT_H: f32 = 46.0;
+/// 1. 极薄常驻硬件态参考尺寸（各皮肤实际使用 ThemePreset::compact_body_size 专属黄金纵横比）
+#[allow(dead_code)]
+pub const PILL_COMPACT_W: f32 = 496.0;
+#[allow(dead_code)]
+pub const PILL_COMPACT_H: f32 = 52.0;
 
-/// 2. 极薄音乐融合态本体尺寸（容纳微仪表 + 专辑封套 + 5 柱声纹 + 双路带宽）
-pub const PILL_MUSIC_W: f32 = 516.0;
-pub const PILL_MUSIC_H: f32 = 48.0;
+/// 2. 极薄音乐融合态参考尺寸
+#[allow(dead_code)]
+pub const PILL_MUSIC_W: f32 = 532.0;
+#[allow(dead_code)]
+pub const PILL_MUSIC_H: f32 = 54.0;
 
 /// 3. 微信 / QQ / 系统通知弹落横幅态本体尺寸
 pub const PILL_NOTIFY_W: f32 = 428.0;
@@ -55,7 +59,7 @@ pub fn body_rect_in_canvas(canvas_w: f32, canvas_h: f32) -> D2D_RECT_F {
 /// 根据当前本体高度连续平滑计算外轮廓圆角（极薄态全胶囊，展开态 20 DIP 超椭圆）
 #[inline]
 pub fn island_corner_radius(body_h: f32) -> f32 {
-    if body_h <= 52.0 {
+    if body_h <= 58.0 {
         body_h * 0.5
     } else {
         20.0
@@ -72,7 +76,7 @@ mod tests {
         let r = body_rect_in_canvas(cw, ch);
         assert_eq!(r.right - r.left, PILL_COMPACT_W);
         assert_eq!(r.bottom - r.top, PILL_COMPACT_H);
-        assert_eq!(island_corner_radius(PILL_COMPACT_H), 23.0);
+        assert_eq!(island_corner_radius(PILL_COMPACT_H), PILL_COMPACT_H * 0.5);
         assert_eq!(island_corner_radius(PILL_EXPANDED_H), 20.0);
     }
 }

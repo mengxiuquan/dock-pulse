@@ -28,9 +28,10 @@ pub fn draw_mecha_frost_compact_strip(
     let mid_y = (body.top + body.bottom) * 0.5;
     let mx = (body.left + body.right) * 0.5;
 
-    // 1. 左圆盾核心：珊瑚红柔光核（播歌有封套时无缝切为圆角封面）
-    let shield_cx = body.left + 17.5;
-    let core_sz = (h * 0.58).clamp(22.0, 28.0);
+    // 1. 左圆盾核心：常驻态由 3D 光追高精渲染珊瑚红核，播歌有封套时无缝切为圆角封面
+    let pod_r = (h * 0.38).clamp(18.0, 24.0);
+    let shield_cx = body.left + pod_r + 2.0;
+    let core_sz = (pod_r * 1.25).clamp(24.0, 30.0);
     let core_r = D2D_RECT_F {
         left: shield_cx - core_sz * 0.5,
         top: mid_y - core_sz * 0.5,
@@ -41,22 +42,22 @@ pub fn draw_mecha_frost_compact_strip(
         if let Some(bmp) = p.album_cover {
             draw_rounded_bitmap(ctx, bmp, core_r, core_sz * 0.48, p.palette.border_bottom);
         }
-    } else {
+    } else if p.pbr_shell.is_none() {
         draw_frost_coral_core(ctx, shield_cx, mid_y, p.metrics.pulse_tick);
     }
     hits.play_pause_rect = core_r;
 
     // 2. 底边正中悬浮梯形展开耳片内的小箭头
-    draw_chevron(ctx, strokes, mx, body.bottom + 7.5, 3.0, true, p.palette.text_primary.with_alpha(0.76));
-    hits.expand_toggle_rect = D2D_RECT_F { left: mx - 20.0, top: body.bottom, right: mx + 20.0, bottom: body.bottom + 16.0 };
+    draw_chevron(ctx, strokes, mx, body.bottom + 9.0, 3.2, true, p.palette.text_primary.with_alpha(0.76));
+    hits.expand_toggle_rect = D2D_RECT_F { left: mx - 22.0, top: body.bottom, right: mx + 22.0, bottom: body.bottom + 18.0 };
 
     // 3. 右独立斜切声波舱内的 6 根皇家亮钴蓝声波柱
-    let eq_rect = D2D_RECT_F { left: body.right - 38.5, top: mid_y - 10.5, right: body.right - 9.5, bottom: mid_y + 10.5 };
+    let eq_rect = D2D_RECT_F { left: body.right - 42.0, top: mid_y - 13.0, right: body.right - 12.0, bottom: mid_y + 13.0 };
     draw_frost_cobalt_eq(ctx, strokes, eq_rect, p.audio, p.palette);
 
-    // 4. 中央主舱 4 组精密微仪表（含极淡垂直分割线）
-    let x_start = body.left + 70.0;
-    let x_end = body.right - 72.0;
+    // 4. 中央主舱 4 组精密微仪表（围绕 mid_y 黄金居中）
+    let x_start = body.left + pod_r * 2.0 + 34.0;
+    let x_end = body.right - 78.0;
     let span = (x_end - x_start).max(220.0);
     let w_cpu = span * 0.245;
     let w_gpu = span * 0.245;
@@ -65,12 +66,12 @@ pub fn draw_mecha_frost_compact_strip(
 
     let m = p.metrics;
     let mut buf = StackUtf16::<16>::new();
-    let lbl_top = body.top + 6.0;
-    let lbl_bot = body.top + 16.0;
-    let val_top = body.top + 15.5;
-    let val_bot = body.top + 30.5;
-    let div_t = body.top + 10.0;
-    let div_b = body.bottom - 10.0;
+    let lbl_top = mid_y - 19.0;
+    let lbl_bot = mid_y - 8.5;
+    let val_top = mid_y - 8.5;
+    let val_bot = mid_y + 8.0;
+    let div_t = mid_y - 17.0;
+    let div_b = mid_y + 17.0;
 
     // CPU：蓝条
     let x0 = x_start;
@@ -84,7 +85,7 @@ pub fn draw_mecha_frost_compact_strip(
     };
     fonts.draw_str(ctx, &fonts.label_xs, "CPU", D2D_RECT_F { left: x0, top: lbl_top, right: x0 + w_cpu - 6.0, bottom: lbl_bot }, p.palette.text_muted, AlignH::Left);
     fonts.draw_utf16_tnum(ctx, &fonts.value_pill, buf.as_slice(), D2D_RECT_F { left: x0, top: val_top, right: x0 + w_cpu - 6.0, bottom: val_bot }, cpu_col, AlignH::Left);
-    draw_frost_cpu_bar(ctx, strokes, x0, body.bottom - 9.0, w_cpu - 18.0, m.cpu_usage_pct / 100.0, p.palette);
+    draw_frost_cpu_bar(ctx, strokes, x0, mid_y + 13.5, w_cpu - 18.0, m.cpu_usage_pct / 100.0, p.palette);
     draw_v_divider(ctx, x0 + w_cpu - 6.0, div_t, div_b, p.palette.divider);
 
     // GPU：珊瑚橘红温曲线
@@ -102,7 +103,7 @@ pub fn draw_mecha_frost_compact_strip(
     };
     fonts.draw_str(ctx, &fonts.label_xs, "GPU", D2D_RECT_F { left: x1, top: lbl_top, right: x1 + w_gpu - 6.0, bottom: lbl_bot }, p.palette.text_muted, AlignH::Left);
     fonts.draw_utf16_tnum(ctx, &fonts.value_pill, buf.as_slice(), D2D_RECT_F { left: x1, top: val_top, right: x1 + w_gpu - 6.0, bottom: val_bot }, gpu_col, AlignH::Left);
-    let gpu_curve = D2D_RECT_F { left: x1, top: body.bottom - 14.5, right: x1 + w_gpu - 16.0, bottom: body.bottom - 6.5 };
+    let gpu_curve = D2D_RECT_F { left: x1, top: mid_y + 8.5, right: x1 + w_gpu - 16.0, bottom: mid_y + 17.5 };
     draw_frost_gpu_wave(ctx, strokes, gpu_curve, m.gpu_temp_c, p.palette);
     draw_v_divider(ctx, x1 + w_gpu - 6.0, div_t, div_b, p.palette.divider);
 
@@ -113,7 +114,7 @@ pub fn draw_mecha_frost_compact_strip(
     buf.push_rate_compact(ssd_total);
     fonts.draw_str(ctx, &fonts.label_xs, "SSD", D2D_RECT_F { left: x2, top: lbl_top, right: x2 + w_ssd - 6.0, bottom: lbl_bot }, p.palette.text_muted, AlignH::Left);
     fonts.draw_utf16_tnum(ctx, &fonts.value_pill, buf.as_slice(), D2D_RECT_F { left: x2, top: val_top, right: x2 + w_ssd - 6.0, bottom: val_bot }, p.palette.text_primary, AlignH::Left);
-    let ssd_bars = D2D_RECT_F { left: x2, top: body.bottom - 14.5, right: x2 + w_ssd - 16.0, bottom: body.bottom - 6.5 };
+    let ssd_bars = D2D_RECT_F { left: x2, top: mid_y + 8.5, right: x2 + w_ssd - 16.0, bottom: mid_y + 17.5 };
     draw_frost_ssd_bars(ctx, ssd_bars, ssd_total, m.pulse_tick, p.palette);
     hits.ssd_rect = D2D_RECT_F { left: x2 - 4.0, top: body.top, right: x2 + w_ssd - 4.0, bottom: body.bottom };
     draw_v_divider(ctx, x2 + w_ssd - 6.0, div_t, div_b, p.palette.divider);
@@ -133,8 +134,8 @@ pub fn draw_mecha_frost_compact_strip(
     dn_buf.push_u16(b' ' as u16);
     dn_buf.push_rate_compact(m.net_down_kbps);
 
-    fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, up_buf.as_slice(), D2D_RECT_F { left: x3, top: body.top + 16.0, right: net_r, bottom: body.top + 28.5 }, p.palette.text_secondary, AlignH::Left);
-    fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, dn_buf.as_slice(), D2D_RECT_F { left: x3, top: body.top + 28.0, right: net_r, bottom: body.bottom - 5.0 }, p.palette.text_primary, AlignH::Left);
+    fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, up_buf.as_slice(), D2D_RECT_F { left: x3, top: mid_y - 7.0, right: net_r, bottom: mid_y + 6.0 }, p.palette.text_secondary, AlignH::Left);
+    fonts.draw_utf16_tnum(ctx, &fonts.rate_dual, dn_buf.as_slice(), D2D_RECT_F { left: x3, top: mid_y + 5.5, right: net_r, bottom: mid_y + 18.0 }, p.palette.text_primary, AlignH::Left);
     hits.net_rect = D2D_RECT_F { left: x3 - 4.0, top: body.top, right: x_end + 4.0, bottom: body.bottom };
 }
 

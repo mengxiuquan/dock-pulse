@@ -166,4 +166,26 @@ impl ThemePreset {
             Self::SwissHorology | Self::WedgwoodPorcelain | Self::EuropeanWalnut
         )
     }
+
+    /// 每款物理拟物器物的专属黄金纵横比本体尺寸 (width, height) DIP
+    pub fn compact_body_size(self) -> (f32, f32) {
+        match self {
+            Self::AmberDrop => (448.0, 96.0),        // 4.6:1 丰满吹制玻璃葫芦（1:1 对标摄影原图比例）
+            Self::CrescentGlass => (508.0, 88.0),    // 优雅上扬大弯月新月弧
+            Self::SwissHorology => (508.0, 76.0),    // 豪华银金巴洛克制表壳
+            Self::LabAcrylic => (496.0, 74.0),       // CNC 铝座 + 阶梯厚亚克力
+            Self::FlipClock => (504.0, 72.0),        // CNC 拉丝铝机械翻页表
+            Self::WedgwoodPorcelain => (504.0, 72.0),
+            Self::EmeraldCrystal => (500.0, 72.0),
+            Self::MechaFrost => (500.0, 70.0),
+            Self::OpticalGlass => (498.0, 68.0),
+            Self::LiquidSplit => (504.0, 68.0),
+            _ => (498.0, 66.0),
+        }
+    }
+
+    /// 每款皮肤是否已由 3D 光追底座渲染左端精雕光学镜头/凝珠（避免 2D 前景圆圈覆盖 3D 镜头！）
+    pub fn has_pbr_left_lens(self) -> bool {
+        !matches!(self, Self::TravertineVilla | Self::EuropeanWalnut | Self::VacuumTube | Self::EmeraldCrystal)
+    }
 }
